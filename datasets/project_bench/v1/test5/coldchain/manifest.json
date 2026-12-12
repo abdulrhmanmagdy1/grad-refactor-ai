@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "name": "coldchain",
+  "description": "Temperature log ingestion, excursion detection per product class, shipment manifests, carrier handovers and claim reports for a refrigerated transport company.",
+  "author": "test5-author-3",
+  "issues": [
+    {
+      "id": "B1",
+      "category": "bug",
+      "kind": "mutable-default",
+      "file": "coldchain/readings.py",
+      "lines": [54, 54],
+      "anchor": "seen: set[tuple[str, datetime]] = set()",
+      "symbol": "ingest",
+      "description": "The default seen set is created once and shared by every call, so readings from an earlier upload make a later, separate upload drop them as duplicates.",
+      "fix_hint": "Default seen to None and create a new set inside the function.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B1_each_upload_is_deduplicated_on_its_own"]
+    },
+    {
+      "id": "B2",
+      "category": "bug",
+      "kind": "missing-case",
+      "file": "coldchain/excursions.py",
+      "lines": [51, 60],
+      "anchor": "return periods",
+      "symbol": "scan_sensor",
+      "description": "A period still out of range at the last reading is never closed and silently dropped, although the docstring says it ends at that last reading.",
+      "fix_hint": "After the loop, if start is not None, append an excursion ending at series[-1].taken_at.",
+      "fixable_in_function": true,
+      "hidden_tests": [
+        "test_B2_excursion_still_open_at_the_last_reading_is_reported",
+        "test_B2_open_period_counts_in_time_out_of_range"
+      ]
+    },
+    {
+      "id": "B3",
+      "category": "bug",
+      "kind": "off-by-one",
+      "file": "coldchain/handovers.py",
+      "lines": [54, 54],
+      "anchor": "index = bisect.bisect_left(self._times, moment)",
+      "symbol": "CustodyChain.custodian_at",
+      "description": "bisect_left puts a moment equal to a handover time before that handover, so the giving carrier (or None) is returned, while the class docstring says custody passes at T itself.",
+      "fix_hint": "Use bisect.bisect_right.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B3_reading_at_the_handover_moment_belongs_to_the_receiver"]
+    },
+    {
+      "id": "S1",
+      "category": "security",
+      "kind": "path-traversal",
+      "file": "coldchain/claims.py",
+      "lines": [88, 91],
+      "anchor": "folder = reports_dir / report[\"shipment_id\"]",
+      "symbol": "write_claim_report",
+      "description": "The shipment id comes from a shipper-submitted manifest and is joined to the reports folder unchecked, so an id like ../x creates folders and writes files outside it.",
+      "fix_hint": "Resolve the target folder and refuse ids that leave reports_dir (or contain separators).",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_S1_claim_report_stays_inside_the_reports_folder"]
+    },
+    {
+      "id": "A1",
+      "category": "architecture",
+      "kind": "duplicated-rule",
+      "file": "coldchain/manifests.py",
+      "lines": [99, 108],
+      "anchor": "low, high = SETPOINT_LIMITS[name]",
+      "symbol": "check_setpoint",
+      "modules": ["coldchain.manifests", "coldchain.products"],
+      "other_locations": [
+        {"file": "coldchain/manifests.py", "lines": [15, 20]},
+        {"file": "coldchain/products.py", "lines": [23, 28]},
+        {"file": "coldchain/products.py", "lines": [39, 41]}
+      ],
+      "description": "manifests keeps its own copy of every class's temperature range and its own range check instead of using products.PRODUCT_CLASSES and in_range, so the two can drift apart.",
+      "fixable_in_function": false
+    },
+    {
+      "id": "Q1",
+      "category": "quality",
+      "kind": "long-function",
+      "file": "coldchain/claims.py",
+      "lines": [19, 80],
+      "anchor": "def build_claim_report(",
+      "symbol": "build_claim_report",
+      "description": "build_claim_report filters readings, finds and attributes excursions, totals values per carrier, checks dock probes and assembles the report in one 60-line function.",
+      "fixable_in_function": false
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D1",
+      "file": "coldchain/readings.py",
+      "lines": [76, 82],
+      "anchor": "digest = hashlib.md5(usedforsecurity=False)",
+      "why_it_is_fine": "MD5 only fingerprints uploads to notice the same file sent twice; it is not used for security and is marked usedforsecurity=False."
+    },
+    {
+      "id": "D2",
+      "file": "coldchain/manifests.py",
+      "lines": [112, 117],
+      "anchor": "except Exception:",
+      "why_it_is_fine": "The broad except only logs which file failed and re-raises the original exception, so nothing is swallowed."
+    }
+  ]
+}

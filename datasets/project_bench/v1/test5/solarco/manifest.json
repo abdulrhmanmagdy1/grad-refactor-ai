@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "name": "solarco",
+  "description": "Site surveys, panel and inverter sizing, permit tracking, crew scheduling and financing quotes for a residential solar installer.",
+  "author": "test5-author-4",
+  "issues": [
+    {
+      "id": "B1",
+      "category": "bug",
+      "kind": "wrong-rounding",
+      "file": "solarco/sizing.py",
+      "lines": [35, 35],
+      "anchor": "return int(annual_kwh_target / per_panel)",
+      "symbol": "panels_needed",
+      "description": "The docstring (and README) ask for the smallest count whose output covers the target, but int() truncates, so the system falls one panel short whenever the division is not exact.",
+      "fix_hint": "Round the panel count up (ceiling division).",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B1_panels_needed_covers_the_target"]
+    },
+    {
+      "id": "B2",
+      "category": "bug",
+      "kind": "swapped-arguments",
+      "file": "solarco/financing.py",
+      "lines": [83, 83],
+      "anchor": "monthly_payment(financed, offer.term_months, offer.apr)",
+      "symbol": "build_quote",
+      "description": "monthly_payment takes (principal, annual_rate, months) but build_quote passes the term as the rate and the APR as the number of months, producing an absurd payment.",
+      "fix_hint": "Pass offer.apr before offer.term_months.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B2_quote_payment_uses_rate_and_term"]
+    },
+    {
+      "id": "B3",
+      "category": "bug",
+      "kind": "wrong-variable",
+      "file": "solarco/crews.py",
+      "lines": [23, 23],
+      "anchor": "b.first_day <= a.first_day",
+      "symbol": "overlaps",
+      "description": "The interval test compares b.first_day with a.first_day instead of a.last_day, so a new booking that starts before an existing one and runs into it is not seen as a clash and the crew gets double-booked.",
+      "fix_hint": "Use a.first_day <= b.last_day and b.first_day <= a.last_day.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B3_booking_that_starts_earlier_still_clashes"]
+    },
+    {
+      "id": "S1",
+      "category": "security",
+      "kind": "sql-injection",
+      "file": "solarco/permits.py",
+      "lines": [86, 86],
+      "anchor": "f\"WHERE jurisdiction = '{jurisdiction}' ORDER BY permit_id\"",
+      "symbol": "PermitStore.in_jurisdiction",
+      "description": "The jurisdiction typed on the job form is formatted into the SQL text, so a quote in the value injects SQL (and a name like Coeur d'Alene breaks the query).",
+      "fix_hint": "Use a ? placeholder and pass the jurisdiction as a parameter.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_S1_jurisdiction_is_not_spliced_into_sql"]
+    },
+    {
+      "id": "A1",
+      "category": "architecture",
+      "kind": "duplicated-rule",
+      "file": "solarco/financing.py",
+      "lines": [59, 60],
+      "anchor": "return system_kw * peak_sun_hours * 365 * 0.86",
+      "symbol": "_yearly_output_kwh",
+      "modules": ["solarco.financing", "solarco.sizing"],
+      "other_locations": [{"file": "solarco/sizing.py", "lines": [21, 27]}],
+      "description": "financing re-implements the yearly production estimate with its own hard-coded loss factor instead of using sizing.annual_production and SYSTEM_LOSSES, so the two can drift apart.",
+      "fixable_in_function": false
+    },
+    {
+      "id": "Q1",
+      "category": "quality",
+      "kind": "long-function",
+      "file": "solarco/survey.py",
+      "lines": [62, 112],
+      "anchor": "def assess_site(survey: SiteSurvey) -> SiteAssessment:",
+      "symbol": "assess_site",
+      "description": "assess_site is a 50-line function that mixes plane selection, roof, electrical and usage checks with many branches; it should be split into per-concern helpers.",
+      "fixable_in_function": false
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D1",
+      "file": "solarco/permits.py",
+      "lines": [92, 97],
+      "anchor": "f\"ORDER BY {order_by}, permit_id\"",
+      "why_it_is_fine": "The column name is checked against the fixed SORTABLE_COLUMNS allow-list before it is formatted in; column names cannot be bound as parameters."
+    },
+    {
+      "id": "D2",
+      "file": "solarco/financing.py",
+      "lines": [39, 43],
+      "anchor": "except Exception:",
+      "why_it_is_fine": "The broad except only logs the failure with its traceback and re-raises it, so no error is swallowed."
+    }
+  ]
+}

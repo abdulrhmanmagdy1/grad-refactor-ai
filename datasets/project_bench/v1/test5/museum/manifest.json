@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "name": "museum",
+  "description": "Accession register, condition reports, outgoing loans, insurance valuations, gallery layouts and object photographs for a museum collections office.",
+  "author": "test5-author-4",
+  "issues": [
+    {
+      "id": "B1",
+      "category": "bug",
+      "kind": "off-by-one",
+      "file": "museum/loans.py",
+      "lines": [40, 40],
+      "anchor": "self.start <= on < self.end",
+      "symbol": "Loan.is_active",
+      "description": "The loan period includes its last day (docstring, duration_days and the README), but is_active uses a strict comparison with end, so an object is reported back home on the last day of the loan.",
+      "fix_hint": "Compare with <= self.end.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B1_loan_is_active_on_its_last_day"]
+    },
+    {
+      "id": "B2",
+      "category": "bug",
+      "kind": "wrong-constant",
+      "file": "museum/valuation.py",
+      "lines": [19, 19],
+      "anchor": "rate_per_mille / 100",
+      "symbol": "insurance_premium",
+      "description": "The rate is per mille (per thousand) but the premium divides by 100, charging ten times the correct premium.",
+      "fix_hint": "Divide the rate by 1000.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B2_premium_reads_the_rate_per_thousand"]
+    },
+    {
+      "id": "B3",
+      "category": "bug",
+      "kind": "mutable-default",
+      "file": "museum/condition.py",
+      "lines": [35, 35],
+      "anchor": "damages: list[str] = [],",
+      "symbol": "new_report",
+      "description": "new_report has a mutable default list that is stored on the report; add_damage appends to it, so damage notes leak into every later report created without carried-over damages.",
+      "fix_hint": "Default to None and give each report its own list copy.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B3_new_reports_do_not_share_damage_notes"]
+    },
+    {
+      "id": "S1",
+      "category": "security",
+      "kind": "path-traversal",
+      "file": "museum/media.py",
+      "lines": [25, 26],
+      "anchor": "target = folder / filename",
+      "symbol": "save_image",
+      "description": "The file name comes from the upload form and is joined to the object folder unchecked, so a name like ../../x.jpg writes outside the object's folder (or anywhere with an absolute path).",
+      "fix_hint": "Resolve the target and refuse it unless its parent is the object folder.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_S1_save_image_stays_inside_the_object_folder"]
+    },
+    {
+      "id": "A1",
+      "category": "architecture",
+      "kind": "import-cycle",
+      "file": "museum/accessions.py",
+      "lines": [8, 8],
+      "anchor": "from museum import condition",
+      "modules": ["museum.accessions", "museum.condition"],
+      "other_locations": [{"file": "museum/condition.py", "lines": [8, 8]}],
+      "description": "accessions imports condition (for the deaccession check) while condition imports accessions to parse numbers; the register should not depend on the condition-report module.",
+      "fixable_in_function": false
+    },
+    {
+      "id": "Q1",
+      "category": "quality",
+      "kind": "duplicated-code",
+      "file": "museum/loans.py",
+      "lines": [12, 19],
+      "anchor": "def _canonical_number(text: str) -> str:",
+      "symbol": "_canonical_number",
+      "other_locations": [{"file": "museum/accessions.py", "lines": [26, 32]}],
+      "description": "loans re-implements accession number parsing and formatting (its own copy of the pattern) instead of using accessions.parse_accession.",
+      "fixable_in_function": false
+    },
+    {
+      "id": "Q2",
+      "category": "quality",
+      "kind": "deep-nesting",
+      "file": "museum/exhibition.py",
+      "lines": [35, 59],
+      "anchor": "def plan_walls(",
+      "symbol": "plan_walls",
+      "description": "plan_walls nests five levels of loops and ifs and keeps scanning walls after an object is placed; a fits() helper and a break would flatten it.",
+      "fixable_in_function": false
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D1",
+      "file": "museum/media.py",
+      "lines": [14, 16],
+      "anchor": "hashlib.md5(data, usedforsecurity=False)",
+      "why_it_is_fine": "MD5 is only a content fingerprint to find duplicate photographs, marked usedforsecurity=False; nothing relies on it for integrity against an attacker."
+    },
+    {
+      "id": "D2",
+      "file": "museum/loans.py",
+      "lines": [97, 100],
+      "anchor": "for loan in list(self.loans):",
+      "why_it_is_fine": "It iterates over a copy of the list, so removing returned loans from self.loans does not skip elements."
+    }
+  ]
+}

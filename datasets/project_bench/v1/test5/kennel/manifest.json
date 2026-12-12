@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "name": "kennel",
+  "description": "Bookings, vaccination checks, feeding and medication rounds, invoices and record files for a dog boarding kennel.",
+  "author": "test5-author-1",
+  "issues": [
+    {
+      "id": "B1",
+      "category": "bug",
+      "kind": "wrong-variable",
+      "file": "kennel/vaccines.py",
+      "lines": [37, 37],
+      "anchor": "record.expires_on < check_in",
+      "symbol": "missing_vaccines",
+      "description": "The docstring says a vaccine must still be valid on the check-out day, but the expiry is compared with check_in, so a vaccine that lapses during the stay is accepted.",
+      "fix_hint": "Compare expires_on with check_out.",
+      "fixable_in_function": true,
+      "hidden_tests": [
+        "test_B1_vaccine_expiring_during_the_stay_is_missing",
+        "test_B1_booking_refused_when_vaccine_lapses_mid_stay"
+      ]
+    },
+    {
+      "id": "B2",
+      "category": "bug",
+      "kind": "mutable-default",
+      "file": "kennel/billing.py",
+      "lines": [68, 70],
+      "anchor": "lines: list[InvoiceLine] = []",
+      "symbol": "new_invoice",
+      "description": "The default lines list is created once and handed to every invoice started without lines, so add_line on one invoice shows up on all later ones.",
+      "fix_hint": "Default to None and give each invoice its own new list.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B2_invoices_started_empty_do_not_share_lines"]
+    },
+    {
+      "id": "B3",
+      "category": "bug",
+      "kind": "state-not-reset",
+      "file": "kennel/rounds.py",
+      "lines": [69, 74],
+      "anchor": "self.tasks = list(tasks)",
+      "symbol": "RoundSheet.start_round",
+      "description": "start_round replaces the tasks but keeps the done set of the earlier round, so identical tasks of the new round (the same meal at 8 and 17) count as already done, against the class docstring.",
+      "fix_hint": "Clear the done set when a new round starts.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B3_new_round_starts_with_every_task_outstanding"]
+    },
+    {
+      "id": "S1",
+      "category": "security",
+      "kind": "path-traversal",
+      "file": "kennel/records.py",
+      "lines": [14, 19],
+      "anchor": "return Path(base_dir) / f\"{dog_id}.json\"",
+      "symbol": "record_path",
+      "description": "Dog ids come from the public booking form and are joined into the path unchecked, so an id like ../secret reads or writes files outside the records folder.",
+      "fix_hint": "Reject ids that are empty, '.', '..' or contain a path separator before building the path.",
+      "fixable_in_function": true,
+      "hidden_tests": [
+        "test_S1_dog_id_cannot_read_outside_the_records_folder",
+        "test_S1_dog_id_cannot_write_outside_the_records_folder"
+      ]
+    },
+    {
+      "id": "A1",
+      "category": "architecture",
+      "kind": "import-cycle",
+      "file": "kennel/vaccines.py",
+      "lines": [7, 7],
+      "anchor": "from kennel import bookings",
+      "modules": ["kennel.vaccines", "kennel.bookings"],
+      "other_locations": [{"file": "kennel/bookings.py", "lines": [10, 10]}],
+      "description": "The vaccination rules module imports the booking book to build reminders while the booking book imports the rules to check bookings; the rules layer should not depend on the bookings service.",
+      "fixable_in_function": false
+    },
+    {
+      "id": "Q1",
+      "category": "quality",
+      "kind": "deep-nesting",
+      "file": "kennel/rounds.py",
+      "lines": [37, 49],
+      "anchor": "if medication.with_food:",
+      "symbol": "medication_tasks",
+      "description": "Five levels of nested loops and conditions to build medication tasks; the detail text could come from a helper and the filtering from a comprehension.",
+      "fixable_in_function": false
+    },
+    {
+      "id": "Q2",
+      "category": "quality",
+      "kind": "duplicated-code",
+      "file": "kennel/billing.py",
+      "lines": [96, 105],
+      "anchor": "out.append(f\"{'Subtotal':<55} {subtotal:>9}\")",
+      "symbol": "render_invoice",
+      "other_locations": [{"file": "kennel/billing.py", "lines": [112, 121]}],
+      "description": "render_invoice and render_estimate repeat the same line layout and subtotal/VAT/total block, which also re-implements Invoice.subtotal and Invoice.vat.",
+      "fixable_in_function": false
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D1",
+      "file": "kennel/bookings.py",
+      "lines": [97, 100],
+      "anchor": "for stay in list(self.stays):",
+      "why_it_is_fine": "It iterates over a copy of the stays, so removing from self.stays inside the loop does not skip any stay."
+    },
+    {
+      "id": "D2",
+      "file": "kennel/records.py",
+      "lines": [72, 72],
+      "anchor": "hashlib.md5(path.read_bytes(), usedforsecurity=False)",
+      "why_it_is_fine": "MD5 is only a change-detection checksum for record files, marked usedforsecurity=False; nothing relies on it resisting collisions."
+    }
+  ]
+}

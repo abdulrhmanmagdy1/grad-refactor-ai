@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "name": "printshop",
+  "description": "Customer orders, price quotes, paper stock, press scheduling and delivery slips for a print shop.",
+  "author": "test5-author-1",
+  "issues": [
+    {
+      "id": "B1",
+      "category": "bug",
+      "kind": "wrong-variable",
+      "file": "printshop/quotes.py",
+      "lines": [90, 90],
+      "anchor": "per sheet\", copies, option.per_sheet",
+      "symbol": "finishing_lines",
+      "description": "Finishing priced per sheet must be charged on every press sheet (Finishing docstring), but the line uses the number of copies, so multi-page or imposed jobs are under- or over-charged.",
+      "fix_hint": "Use sheets as the quantity of the per-sheet line.",
+      "fixable_in_function": true,
+      "hidden_tests": [
+        "test_B1_per_sheet_finishing_charged_on_every_press_sheet",
+        "test_B1_finishing_lines_use_the_sheet_count"
+      ]
+    },
+    {
+      "id": "B2",
+      "category": "bug",
+      "kind": "wrong-sort-order",
+      "file": "printshop/scheduling.py",
+      "lines": [40, 40],
+      "anchor": "key=lambda job: (job.rush, job.due, job.job_id)",
+      "symbol": "queue_order",
+      "description": "False sorts before True, so rush jobs go to the back of the queue although the docstring and README say they go first.",
+      "fix_hint": "Sort on not job.rush (or -job.rush) first.",
+      "fixable_in_function": true,
+      "hidden_tests": [
+        "test_B2_rush_jobs_go_to_press_first",
+        "test_B2_rush_job_gets_the_first_slot"
+      ]
+    },
+    {
+      "id": "B3",
+      "category": "bug",
+      "kind": "wrong-rounding",
+      "file": "printshop/delivery.py",
+      "lines": [45, 45],
+      "anchor": "return max(1, copies // per_box)",
+      "symbol": "boxes_needed",
+      "description": "Floor division drops the part-filled box the docstring says still needs a box, so the slip under-counts boxes and puts more than a box's worth in the last one.",
+      "fix_hint": "Round the division up (ceiling), keeping the minimum of one box.",
+      "fixable_in_function": true,
+      "hidden_tests": [
+        "test_B3_part_filled_box_counts",
+        "test_B3_slip_packs_the_remainder_in_an_extra_box"
+      ]
+    },
+    {
+      "id": "S1",
+      "category": "security",
+      "kind": "sql-injection",
+      "file": "printshop/orders.py",
+      "lines": [92, 94],
+      "anchor": "WHERE customer = '{customer}'",
+      "symbol": "OrderBook.for_customer",
+      "description": "The customer name from the web order form is formatted into the SQL text, so a quote breaks the query and crafted input returns other customers' orders.",
+      "fix_hint": "Pass the customer as a ? parameter.",
+      "fixable_in_function": true,
+      "hidden_tests": [
+        "test_S1_customer_name_with_quote_is_found",
+        "test_S1_customer_name_cannot_widen_the_query"
+      ]
+    },
+    {
+      "id": "A1",
+      "category": "architecture",
+      "kind": "duplicated-rule",
+      "file": "printshop/quotes.py",
+      "lines": [24, 32],
+      "anchor": "return net + max(10, math.ceil(net * 3 / 100))",
+      "symbol": "press_sheets",
+      "modules": ["printshop.quotes", "printshop.stock"],
+      "other_locations": [{"file": "printshop/stock.py", "lines": [15, 20]}],
+      "description": "The press-sheet rule (sheets per copy, imposition, overs) is implemented separately in quotes and in stock, with its own constants in each and ignoring JobSpec.leaves; a change to the overs policy has to be made twice or quotes and paper reservations drift apart.",
+      "fixable_in_function": false
+    },
+    {
+      "id": "Q1",
+      "category": "quality",
+      "kind": "long-function",
+      "file": "printshop/delivery.py",
+      "lines": [48, 103],
+      "anchor": "def build_slip(",
+      "symbol": "build_slip",
+      "description": "build_slip parses the address, works out packing and weight, picks the shipping method, collects handling notes and lays out the text in one long function.",
+      "fixable_in_function": false
+    },
+    {
+      "id": "Q2",
+      "category": "quality",
+      "kind": "dead-code",
+      "file": "printshop/scheduling.py",
+      "lines": [43, 44],
+      "anchor": "def _overlaps(first: PrintJob, second: PrintJob) -> bool:",
+      "symbol": "_overlaps",
+      "description": "_overlaps is never called; scheduling avoids overlaps through free_at.",
+      "fixable_in_function": false
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D1",
+      "file": "printshop/orders.py",
+      "lines": [99, 103],
+      "anchor": "ORDER BY {sort_by} {direction}",
+      "why_it_is_fine": "The column name is checked against the fixed SORTABLE_COLUMNS allow-list and the direction is one of two literals; column names cannot be passed as SQL parameters."
+    },
+    {
+      "id": "D2",
+      "file": "printshop/orders.py",
+      "lines": [117, 119],
+      "anchor": "except Exception:",
+      "why_it_is_fine": "The broad except only logs and re-raises; the with-connection block has already rolled the transaction back."
+    }
+  ]
+}

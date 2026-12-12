@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "name": "tutoring",
+  "description": "Tutor matching, session bookings with prepaid packages, progress notes and monthly invoices for a private tutoring agency.",
+  "author": "test5-author-3",
+  "issues": [
+    {
+      "id": "B1",
+      "category": "bug",
+      "kind": "missing-condition",
+      "file": "tutoring/billing.py",
+      "lines": [
+        67,
+        67
+      ],
+      "anchor": "if session.start.month != month:",
+      "symbol": "monthly_invoice",
+      "description": "The invoice filters sessions by month only, so sessions from the same month of another year are billed too; the docstring says month of year.",
+      "fix_hint": "Compare (session.start.year, session.start.month) with (year, month).",
+      "fixable_in_function": true,
+      "hidden_tests": [
+        "test_B1_invoice_ignores_the_same_month_of_another_year"
+      ]
+    },
+    {
+      "id": "B2",
+      "category": "bug",
+      "kind": "wrong-attribute",
+      "file": "tutoring/sessions.py",
+      "lines": [
+        99,
+        100
+      ],
+      "anchor": "notice_hours = (session.start - at).seconds / 3600",
+      "symbol": "SessionBook.cancel",
+      "description": "timedelta.seconds drops whole days, so any cancellation made a day or more ahead is treated as late: charged and the package session not returned.",
+      "fix_hint": "Use (session.start - at).total_seconds() / 3600.",
+      "fixable_in_function": true,
+      "hidden_tests": [
+        "test_B2_cancelling_days_ahead_is_free_and_returns_the_package_session",
+        "test_B2_cancelling_exactly_a_day_ahead_is_free"
+      ]
+    },
+    {
+      "id": "B3",
+      "category": "bug",
+      "kind": "wrong-sort-order",
+      "file": "tutoring/availability.py",
+      "lines": [
+        91,
+        91
+      ],
+      "anchor": "key=lambda tutor: (tutor.hourly_rate, tutor.rating)",
+      "symbol": "match_tutors",
+      "description": "Ties on hourly rate are sorted by ascending rating, putting the worse-rated tutor first, while the docstring says the better-rated tutor comes first.",
+      "fix_hint": "Sort by (hourly_rate, -rating).",
+      "fixable_in_function": true,
+      "hidden_tests": [
+        "test_B3_same_rate_prefers_the_better_rated_tutor"
+      ]
+    },
+    {
+      "id": "S1",
+      "category": "security",
+      "kind": "predictable-token",
+      "file": "tutoring/notes.py",
+      "lines": [
+        94,
+        94
+      ],
+      "anchor": "token = \"\".join(random.choices(TOKEN_ALPHABET, k=TOKEN_LENGTH))",
+      "symbol": "NoteStore.create_share_link",
+      "description": "Share-link tokens grant access to a student's notes but are drawn from the seedable, predictable random module instead of a cryptographic source.",
+      "fix_hint": "Generate the token with secrets (or random.SystemRandom).",
+      "fixable_in_function": true,
+      "hidden_tests": [
+        "test_S1_share_tokens_cannot_be_reproduced_from_the_random_seed"
+      ]
+    },
+    {
+      "id": "A1",
+      "category": "architecture",
+      "kind": "import-cycle",
+      "file": "tutoring/sessions.py",
+      "lines": [
+        10,
+        10
+      ],
+      "anchor": "from tutoring import billing",
+      "modules": [
+        "tutoring.sessions",
+        "tutoring.billing"
+      ],
+      "other_locations": [
+        {
+          "file": "tutoring/billing.py",
+          "lines": [
+            9,
+            9
+          ]
+        }
+      ],
+      "description": "sessions imports billing to price a session while billing imports sessions for the chargeable statuses and SessionBook; it only works because both use module imports.",
+      "fixable_in_function": false
+    },
+    {
+      "id": "Q1",
+      "category": "quality",
+      "kind": "duplicated-logic",
+      "file": "tutoring/reports.py",
+      "lines": [
+        38,
+        42
+      ],
+      "anchor": "amount = session.hours * session.rate",
+      "symbol": "tutor_month",
+      "other_locations": [
+        {
+          "file": "tutoring/billing.py",
+          "lines": [
+            27,
+            32
+          ]
+        }
+      ],
+      "description": "tutor_month re-implements the session price (chargeable check, package discount, rounding) instead of using billing.session_charge.",
+      "fixable_in_function": false
+    },
+    {
+      "id": "Q2",
+      "category": "quality",
+      "kind": "deep-nesting",
+      "file": "tutoring/availability.py",
+      "lines": [
+        94,
+        124
+      ],
+      "anchor": "def open_starts(",
+      "symbol": "open_starts",
+      "description": "open_starts nests a for, if, while, for, if and if six levels deep and repeats the clash check that is_free already provides.",
+      "fixable_in_function": false
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D1",
+      "file": "tutoring/notes.py",
+      "lines": [
+        78,
+        82
+      ],
+      "anchor": "f\"SELECT {COLUMNS} FROM notes WHERE student_id IN ({placeholders}) \"",
+      "why_it_is_fine": "The f-string only inserts a constant column list and one '?' per id; the ids themselves are passed as bound parameters."
+    },
+    {
+      "id": "D2",
+      "file": "tutoring/sessions.py",
+      "lines": [
+        125,
+        127
+      ],
+      "anchor": "for session_id, session in list(self._sessions.items()):",
+      "why_it_is_fine": "It iterates over a list copy of the items, so deleting from the dict inside the loop is safe."
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "name": "bakery",
+  "description": "Recipes and batch sizes, ingredient stock, cafe standing orders, oven schedules, delivery runs and invoices for a wholesale bakery.",
+  "author": "test5-author-2",
+  "issues": [
+    {
+      "id": "B1",
+      "category": "bug",
+      "kind": "wrong-rounding",
+      "file": "bakery/recipes.py",
+      "lines": [16, 16],
+      "anchor": "return units // recipe.batch_units",
+      "symbol": "batches_needed",
+      "description": "Floor division drops the partial batch, so an order that is not a whole number of batches is short-baked (130 rolls at 60 per batch gives 2 batches) even though the docstring says cafes never get less than ordered. Ingredient totals and the bake schedule inherit the shortfall.",
+      "fix_hint": "Round up: return the ceiling of units / batch_units.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B1_partial_batch_is_rounded_up", "test_B1_ingredients_cover_the_whole_order"]
+    },
+    {
+      "id": "B2",
+      "category": "bug",
+      "kind": "mutable-default",
+      "file": "bakery/stock.py",
+      "lines": [88, 88],
+      "anchor": "on_order: dict[str, int] = {},",
+      "symbol": "purchase_order",
+      "description": "The default on_order dict is shared between calls and mutated, so every purchase order computed without an explicit on_order includes the packs of all earlier ones (weekly_purchase returns growing numbers).",
+      "fix_hint": "Default to None and build a new dict (a copy of on_order when given) inside the function.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B2_purchase_orders_do_not_leak_between_calls", "test_B2_weekly_purchase_twice_gives_the_same_answer"]
+    },
+    {
+      "id": "B3",
+      "category": "bug",
+      "kind": "wrong-comparison",
+      "file": "bakery/ovens.py",
+      "lines": [34, 34],
+      "anchor": "if start <= slot.end and slot.start <= end:",
+      "symbol": "OvenTimeline.is_free",
+      "description": "Slots are documented as half-open, but the overlap test uses <=, so a load that starts exactly when another ends (or ends exactly when another starts) is reported as clashing; with no changeover, schedule_day cannot place a second load and raises.",
+      "fix_hint": "Use strict comparisons: start < slot.end and slot.start < end.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B3_back_to_back_loads_are_allowed", "test_B3_schedule_without_changeover_packs_loads"]
+    },
+    {
+      "id": "S1",
+      "category": "security",
+      "kind": "path-traversal",
+      "file": "bakery/invoices.py",
+      "lines": [128, 128],
+      "anchor": "path = archive_dir / filename",
+      "symbol": "open_archived_invoice",
+      "description": "The file name comes from the cafe portal link and is joined to the archive directory unchecked, so ../ segments or an absolute path read any .txt file on the server.",
+      "fix_hint": "Resolve the joined path and refuse it unless its parent is the resolved archive directory.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_S1_portal_cannot_read_outside_the_archive"]
+    },
+    {
+      "id": "A1",
+      "category": "architecture",
+      "kind": "import-cycle",
+      "file": "bakery/stock.py",
+      "lines": [9, 9],
+      "anchor": "from bakery import orders",
+      "modules": ["bakery.stock", "bakery.orders"],
+      "other_locations": [{"file": "bakery/orders.py", "lines": [9, 9]}],
+      "description": "The low-level stock module imports the orders module to work out what standing orders need (shortfall_for_orders), while orders imports stock for weekly purchasing, so the two modules import each other.",
+      "fixable_in_function": false
+    },
+    {
+      "id": "Q1",
+      "category": "quality",
+      "kind": "deep-nesting",
+      "file": "bakery/ovens.py",
+      "lines": [60, 90],
+      "anchor": "def schedule_day(",
+      "symbol": "schedule_day",
+      "description": "schedule_day nests for, while, for, if and if five levels deep, mixing oven choice, load sizing and booking in one loop body; picking the soonest oven belongs in a helper.",
+      "fixable_in_function": false
+    },
+    {
+      "id": "Q2",
+      "category": "quality",
+      "kind": "duplicated-logic",
+      "file": "bakery/invoices.py",
+      "lines": [80, 82],
+      "anchor": "vat = int((Decimal(net) * VAT_RATE).quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP))",
+      "symbol": "render_invoice",
+      "other_locations": [{"file": "bakery/invoices.py", "lines": [62, 64]}],
+      "description": "render_invoice recomputes net, VAT and gross with a copy of invoice_totals instead of calling it, so the printed invoice and statements can drift apart if the VAT rule changes.",
+      "fixable_in_function": false
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D1",
+      "file": "bakery/ovens.py",
+      "lines": [17, 17],
+      "anchor": "return oven.tray_capacity // recipe.trays_per_batch",
+      "why_it_is_fine": "Floor division is right here: only whole batches fit in a load and a batch is never split across loads; the number of loads is rounded up elsewhere."
+    },
+    {
+      "id": "D2",
+      "file": "bakery/invoices.py",
+      "lines": [111, 111],
+      "anchor": "hashlib.md5(text.encode(\"utf-8\"), usedforsecurity=False)",
+      "why_it_is_fine": "MD5 is only a change-detection fingerprint to avoid re-sending an unchanged e-mail, explicitly marked usedforsecurity=False; nothing relies on it for integrity or authentication."
+    }
+  ]
+}

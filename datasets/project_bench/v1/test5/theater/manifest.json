@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "name": "theater",
+  "description": "Seat maps and ticket holds, box office ledger and cash reconciliation, season subscriptions and volunteer usher rotas for a community theater.",
+  "author": "test5-author-2",
+  "issues": [
+    {
+      "id": "B1",
+      "category": "bug",
+      "kind": "missing-case",
+      "file": "theater/seatmap.py",
+      "lines": [76, 78],
+      "anchor": "numbers = [number for section in sections for number in section]",
+      "symbol": "SeatMap.find_block",
+      "description": "find_block flattens all sections of a row into one sequence, so a block can run across an aisle (A4 and A5 either side of the aisle are treated as neighbours), contradicting the class docstring that seats on either side of an aisle are not next to each other.",
+      "fix_hint": "Search each section separately and reset the run at every aisle.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B1_block_does_not_span_an_aisle", "test_B1_block_wider_than_any_section_is_not_found"]
+    },
+    {
+      "id": "B2",
+      "category": "bug",
+      "kind": "wrong-operator",
+      "file": "theater/boxoffice.py",
+      "lines": [95, 95],
+      "anchor": "expected = drawer.opening_float_cents + cash_in + cash_out",
+      "symbol": "reconcile",
+      "description": "Cash refunds are added to the expected drawer total instead of subtracted, so every night with a cash refund shows money missing (twice the refund amount).",
+      "fix_hint": "expected = opening float + cash_in - cash_out.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B2_cash_refunds_leave_the_drawer"]
+    },
+    {
+      "id": "B3",
+      "category": "bug",
+      "kind": "off-by-one",
+      "file": "theater/subscriptions.py",
+      "lines": [31, 31],
+      "anchor": "return subscription.renewed_on < deadline",
+      "symbol": "keeps_seat",
+      "description": "A renewal that arrives on the deadline day counts as late, although renewals received by the deadline keep their seat; assign_seats then gives that subscriber's seat away.",
+      "fix_hint": "Compare with <= so the deadline day is included.",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_B3_renewal_on_the_deadline_keeps_the_seat", "test_B3_deadline_day_renewal_is_seated_first"]
+    },
+    {
+      "id": "S1",
+      "category": "security",
+      "kind": "predictable-token",
+      "file": "theater/holds.py",
+      "lines": [28, 28],
+      "anchor": "random.choices(TOKEN_ALPHABET, k=length)",
+      "symbol": "new_token",
+      "description": "Hold tokens that authorise completing a purchase are drawn from the module-level Mersenne Twister, which is predictable from observed output and reproducible from its seed, so another client can guess a live hold token and take over the held seats.",
+      "fix_hint": "Use a cryptographic source: secrets.token_urlsafe, secrets.choice or random.SystemRandom().",
+      "fixable_in_function": true,
+      "hidden_tests": ["test_S1_tokens_do_not_follow_the_global_random_seed", "test_S1_hold_tokens_are_unguessable_after_reseeding"]
+    },
+    {
+      "id": "A1",
+      "category": "architecture",
+      "kind": "duplicated-rule",
+      "file": "theater/boxoffice.py",
+      "lines": [64, 66],
+      "anchor": "return performance.curtain - now >= CHANGES_CLOSE",
+      "symbol": "can_refund",
+      "modules": ["theater.boxoffice", "theater.subscriptions"],
+      "other_locations": [{"file": "theater/subscriptions.py", "lines": [34, 37]}],
+      "description": "The house rule that ticket changes close 48 hours before curtain is implemented twice, with its own constant, in boxoffice.can_refund and subscriptions.can_exchange; changing the policy means finding and editing both.",
+      "fixable_in_function": false
+    },
+    {
+      "id": "Q1",
+      "category": "quality",
+      "kind": "deep-nesting",
+      "file": "theater/subscriptions.py",
+      "lines": [59, 92],
+      "anchor": "def assign_seats(",
+      "symbol": "assign_seats",
+      "description": "assign_seats nests the subscriber loop, the candidate-seat loop, the per-performance loop and its condition four levels deep with a flag variable; the 'free at every performance' check should be a helper (all(...)).",
+      "fixable_in_function": false
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D1",
+      "file": "theater/boxoffice.py",
+      "lines": [38, 43],
+      "anchor": "f\" WHERE performance = ? ORDER BY {order_by}, id\",",
+      "why_it_is_fine": "The only interpolated value is the sort column, which is checked against the fixed SORTABLE_COLUMNS allowlist first; the performance code is passed as a bound parameter."
+    },
+    {
+      "id": "D2",
+      "file": "theater/ushers.py",
+      "lines": [30, 30],
+      "anchor": "random.Random(seed).shuffle(pool)",
+      "why_it_is_fine": "The shuffle only breaks ties in the usher rota and must be reproducible from the seed; nothing secret depends on it."
+    }
+  ]
+}
