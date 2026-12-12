@@ -1,0 +1,226 @@
+"""Kaggle kernel: compare GGUF models on HumanEvalFix with the review's bug-finder prompt.
+
+lane.py replaces the JOB line and pushes this file as a private script kernel. On
+Kaggle it builds llama-cpp-python (JOB["llama"]) for the T4 from source when the job
+asks for it (newer architectures have no prebuilt CUDA wheel), downloads each model of
+the job at its pinned revision and checks its SHA-256, and asks every HumanEvalFix
+record (datasets/review_train/v1/external/humanevalfix.jsonl: 164 buggy and 164 correct
+functions, never trained on) with the review's own prompt, greedy, scoring the answer
+the way training/train_review.py does: a bug is found when a reported line is one of the
+record's accept_lines; a correct function should get no findings. For a model with a
+thinking mode the job can render the chat template with enable_thinking false.
+Outputs: results-<model>.jsonl, summary.json, status.json, outputs-manifest.json.
+"""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+import traceback
+import zipfile
+from datetime import UTC, datetime
+from pathlib import Path
+
+JOB = {}  # replaced by lane.py
+
+WORK = Path("/kaggle/working")
+TMP = Path("/tmp/grad")
+REPO = TMP / "repo"
+STATUS = {"job": JOB, "started_at": datetime.now(UTC).isoformat(timespec="seconds"), "steps": []}
+
+
+def log(message: str) -> None:
+    print(f"[{datetime.now(UTC):%H:%M:%S}] {message}", flush=True)
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def step(name, function, *args):
+    started = time.time()
+    log(f"== {name}")
+    try:
+        result = function(*args)
+        STATUS["steps"].append({"step": name, "ok": True, "seconds": round(time.time() - started)})
+        return result
+    except Exception as error:
+        STATUS["steps"].append(
+            {
+                "step": name,
+                "ok": False,
+                "seconds": round(time.time() - started),
+                "error": f"{type(error).__name__}: {error}"[-3000:],
+            }
+        )
+        log(traceback.format_exc()[-3000:])
+        raise
+
+
+def bundle() -> None:
+    zips = sorted(Path("/kaggle/input").rglob("bundle.zip"))
+    REPO.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(zips[0]) as archive:
+        archive.extractall(REPO)
+    manifest = json.loads((REPO / "bundle-manifest.json").read_text(encoding="utf-8"))
+    if manifest["bundle_sha256"] != JOB["bundle_sha256"]:
+        raise ValueError("the bundle is not the one the job expects")
+
+
+def build_llama() -> dict:
+    env = dict(os.environ)
+    nvcc = next((p for p in ("/usr/local/cuda/bin/nvcc",) if Path(p).exists()), None)
+    if nvcc:
+        env["CUDACXX"] = nvcc
+        env["PATH"] = f"/usr/local/cuda/bin:{env['PATH']}"
+    env["CMAKE_ARGS"] = "-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=75"
+    env["FORCE_CMAKE"] = "1"
+    started = time.time()
+    process = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pip",
+            "install",
+            "--no-cache-dir",
+            "--no-binary",
+            "llama-cpp-python",
+            f"llama-cpp-python=={JOB['llama']}",
+        ],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    (WORK / "llama-build.log").write_text(process.stdout[-20000:] + process.stderr[-20000:])
+    if process.returncode != 0:
+        raise RuntimeError("building llama-cpp-python failed; see llama-build.log")
+    import llama_cpp
+
+    return {
+        "version": llama_cpp.__version__,
+        "gpu": bool(llama_cpp.llama_supports_gpu_offload()),
+        "nvcc": nvcc,
+        "build_s": round(time.time() - started),
+    }
+
+
+def download(spec: dict) -> Path:
+    os.environ["HF_HUB_DISABLE_XET"] = "1"
+    from huggingface_hub import hf_hub_download
+
+    path = Path(
+        hf_hub_download(
+            spec["repo"],
+            spec["file"],
+            revision=spec["revision"],
+            local_dir=str(TMP / "models" / spec["name"]),
+        )
+    )
+    digest = sha256_file(path)
+    if digest != spec["sha256"]:
+        raise ValueError(f"{spec['file']} sha256 {digest} != {spec['sha256']}")
+    return path
+
+
+def evaluate(spec: dict, path: Path) -> dict:
+    sys.path.insert(0, str(REPO / "src"))
+    import jinja2
+    import llama_cpp
+
+    from refactor_ai.project import agents
+
+    llm = llama_cpp.Llama(model_path=str(path), n_ctx=8192, n_gpu_layers=-1, seed=0, verbose=False)
+    template = jinja2.Environment(loader=jinja2.BaseLoader()).from_string(
+        llm.metadata["tokenizer.chat_template"]
+    )
+    records = [
+        json.loads(line)
+        for line in (REPO / "datasets/review_train/v1/external/humanevalfix.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+        if line
+    ]
+    results, tokens_out, started = [], 0, time.time()
+    for record in records:
+        extra = {"enable_thinking": False} if spec.get("no_thinking") else {}
+        prompt = template.render(
+            messages=record["messages"],
+            add_generation_prompt=True,
+            bos_token="",
+            eos_token="",
+            **extra,
+        )
+        output = llm.create_completion(
+            prompt, max_tokens=spec.get("max_tokens", 512), temperature=0.0, top_k=1
+        )
+        text = output["choices"][0]["text"]
+        tokens_out += output["usage"]["completion_tokens"]
+        if "</think>" in text:
+            text = text.split("</think>", 1)[1]
+        parsed = agents.parse_findings(text)
+        lines = {item["line"] for item in parsed.items}
+        bug = bool(record["accept_lines"])
+        ok = bool(lines & set(record["accept_lines"])) if bug else not parsed.items
+        results.append(
+            {
+                "id": record["id"],
+                "kind": "bug" if bug else "clean",
+                "ok": ok,
+                "parsed": parsed.error is None,
+                "output": text[:800],
+            }
+        )
+    seconds = time.time() - started
+    with open(WORK / f"results-{spec['name']}.jsonl", "w", encoding="utf-8") as handle:
+        for row in results:
+            handle.write(json.dumps(row) + "\n")
+    summary = {
+        kind: {
+            "n": sum(r["kind"] == kind for r in results),
+            "correct": sum(r["ok"] for r in results if r["kind"] == kind),
+        }
+        for kind in ("bug", "clean")
+    }
+    summary.update(
+        seconds=round(seconds),
+        tokens_per_s=round(tokens_out / seconds, 1),
+        unparsed=sum(not r["parsed"] for r in results),
+    )
+    del llm
+    return summary
+
+
+def main() -> int:
+    WORK.mkdir(parents=True, exist_ok=True)
+    ok = True
+    try:
+        step("bundle", bundle)
+        if JOB.get("llama"):
+            STATUS["llama"] = step("build-llama", build_llama)
+        STATUS["summary"] = {}
+        for spec in JOB["models"]:
+            path = step(f"download-{spec['name']}", download, spec)
+            STATUS["summary"][spec["name"]] = step(f"eval-{spec['name']}", evaluate, spec, path)
+            log(json.dumps(STATUS["summary"][spec["name"]]))
+            path.unlink()
+    except Exception:
+        ok = False
+    STATUS["ok"] = ok
+    (WORK / "status.json").write_text(json.dumps(STATUS, indent=2), encoding="utf-8")
+    files = {
+        p.relative_to(WORK).as_posix(): sha256_file(p)
+        for p in sorted(WORK.rglob("*"))
+        if p.is_file() and p.name != "outputs-manifest.json"
+    }
+    (WORK / "outputs-manifest.json").write_text(json.dumps(files, indent=2), encoding="utf-8")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

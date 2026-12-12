@@ -76,8 +76,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"--development is only for {', '.join(DEVELOPMENT_SPLITS)}")
         return 1
     problems = []
-    if args.split in benchmark.FROZEN_SPLITS and not args.development:
+    if args.split in benchmark.FROZEN_SPLITS:
+        # also in development mode, so the run records how it differs from the freeze
         problems = frozen.freeze_problems(args.split, Path(args.model_config))
+    if args.split in benchmark.FROZEN_SPLITS and not args.development:
         other = [problem for problem in problems if problem != MODEL_PROBLEM]
         if other:
             print("The model arm runs only when everything but the model matches the freeze:")
@@ -106,6 +108,7 @@ def main(argv: list[str] | None = None) -> int:
             and not args.development
             and problems in ([], [MODEL_PROBLEM]),
             development=args.development,
+            freeze_problems=problems,
         )
         run_path.write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8", newline="\n")
     if records_path.is_file():

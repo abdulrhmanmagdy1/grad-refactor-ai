@@ -530,7 +530,7 @@ def main() -> int:
     )
     p.add_argument(
         "--bench-split",
-        choices=("dev", "test", "test2", "test3", "test4"),
+        choices=("dev", "test", "test2", "test3", "test4", "test5"),
         default="dev",
         help="bench only",
     )
