@@ -288,6 +288,8 @@ def benchmark(config: Path) -> None:
     arm = [python, "scripts/project_benchmark_model_arm.py", "--split", split]
     arm += ["--name", JOB["model"], "--model-config", str(config)]
     arm += ["--out", str(OUT / f"{split}-full-{JOB['model']}"), *projects]
+    if JOB.get("development"):
+        arm.append("--development")
     code = run([*as_user, *arm], "bench-model", cwd=REPO, env=env)
     if code != 0:
         raise RuntimeError("the model arm failed")

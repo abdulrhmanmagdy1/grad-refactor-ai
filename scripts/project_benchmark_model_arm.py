@@ -27,6 +27,9 @@ import project_benchmark as frozen  # noqa: E402
 from refactor_ai.project import benchmark  # noqa: E402
 
 MODEL_PROBLEM = "model differs from the freeze record"
+# Splits whose results were already seen while the review was developed; the untouched
+# test splits (test3, test4) never run in development mode.
+DEVELOPMENT_SPLITS = ("dev", "test", "test2")
 
 
 def _freeze_machine_sha256(self) -> str:
@@ -60,9 +63,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model-config", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--project", action="append")
+    parser.add_argument(
+        "--development",
+        action="store_true",
+        help=(
+            "run a split already used for development (test, test2) with changed review code; "
+            "the run is recorded as a development run, never as frozen"
+        ),
+    )
     args = parser.parse_args(argv)
+    if args.development and args.split not in DEVELOPMENT_SPLITS:
+        print(f"--development is only for {', '.join(DEVELOPMENT_SPLITS)}")
+        return 1
     problems = []
-    if args.split in benchmark.FROZEN_SPLITS:
+    if args.split in benchmark.FROZEN_SPLITS and not args.development:
         problems = frozen.freeze_problems(args.split, Path(args.model_config))
         other = [problem for problem in problems if problem != MODEL_PROBLEM]
         if other:
@@ -89,7 +103,9 @@ def main(argv: list[str] | None = None) -> int:
             model_arm=args.name,
             frozen=False,
             frozen_except_model=args.split in benchmark.FROZEN_SPLITS
+            and not args.development
             and problems in ([], [MODEL_PROBLEM]),
+            development=args.development,
         )
         run_path.write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8", newline="\n")
     if records_path.is_file():

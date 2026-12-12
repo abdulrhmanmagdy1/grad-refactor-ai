@@ -293,12 +293,15 @@ def push_bench(args, state: dict) -> str:
     """The project benchmark with a larger model (training/kaggle/bench_kernel.py)."""
     if args.bench_split in ("test", "test2", "test3", "test4") and state.get("git_dirty", True):
         raise SystemExit("rebuild the bundle from a clean, committed tree for the test split")
+    if args.development and args.bench_split in ("test3", "test4"):
+        raise SystemExit("--development never runs on test3 or test4")
     job = {
         "kind": "bench",
         "split": args.bench_split,
         "model": args.model,
         "projects": args.projects or [],
         "bundle_sha256": state["bundle_sha256"],
+        "development": args.development,
     }
     sources = ()
     if args.trained_kernel:
@@ -516,6 +519,11 @@ def main() -> int:
     )
     p.add_argument("--model", choices=("3b", "14b", "32b"), default="14b", help="bench only")
     p.add_argument("--trained-kernel", help="bench only: the slug of a fetched review-train kernel")
+    p.add_argument(
+        "--development",
+        action="store_true",
+        help="bench only: run dev/test/test2 with changed review code (never test3/test4)",
+    )
     p.add_argument(
         "--bench-split",
         choices=("dev", "test", "test2", "test3", "test4"),
