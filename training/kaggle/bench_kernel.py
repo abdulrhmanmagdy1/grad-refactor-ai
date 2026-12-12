@@ -225,7 +225,7 @@ def trained_model() -> Path:
         raise ValueError(f"{name} sha256 {digest} != {trained['sha256']}")
     MODELS[JOB["model"]] = {
         "repo": f"kaggle:{trained['kernel']}",
-        "revision": trained["sha256"][:16],
+        "revision": trained["sha256"][:40],  # a revision must be 40 hex characters
         "file": name,
         "sha256": digest,
     }
