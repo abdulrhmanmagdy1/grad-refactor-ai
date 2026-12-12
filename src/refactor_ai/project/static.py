@@ -15,7 +15,7 @@ import sys
 import textwrap
 from pathlib import Path
 
-from refactor_ai.project import clones, deadcode, rules
+from refactor_ai.project import clones, deadcode, reimplemented, rules
 from refactor_ai.project.index import FunctionInfo, ProjectIndex
 from refactor_ai.project.models import Category, Finding, Severity
 from refactor_ai.project.workspace import Workspace
@@ -376,6 +376,80 @@ def clone_findings(workspace: Workspace, index: ProjectIndex) -> list[Finding]:
     return found
 
 
+def reimplemented_findings(workspace: Workspace, index: ProjectIndex) -> list[Finding]:
+    """Constants and short rules of one module written out again in another module."""
+    trees = module_trees(workspace, index)
+    modules = [
+        reimplemented.Module(
+            file=info.file, name=info.name, tree=trees[info.file], imports=frozenset(info.imports)
+        )
+        for info in index.modules.values()
+        if info.file in trees and not info.is_test
+    ]
+    found = []
+    for copy in reimplemented.find_copies(modules):
+        owner_module = copy.owner_module.rsplit(".", 1)[-1]
+        module = copy.module.rsplit(".", 1)[-1]
+        # A method is named by its class; a module-level name by its module.
+        owner = copy.owner if "." in copy.owner else f"{owner_module}.{copy.owner}"
+        drift = "The rule now lives in two places, so a change to one copy does not reach the "
+        if copy.kind == "literal":
+            user = f"{module}.{copy.symbol}" if copy.symbol else module
+            title = f"`{user}` uses the literal {copy.text} instead of `{owner}`"
+            explanation = (
+                f"Line {copy.line_start} of {copy.file} writes {copy.text}, the value of "
+                f"`{copy.owner} = {copy.rule}` that {copy.owner_file} defines at line "
+                f"{copy.owner_line}. {drift}other: when the constant changes, {copy.file} keeps "
+                "the old value and the two modules drift apart."
+            )
+            evidence = f"the literal {copy.text} equals {copy.owner} = {copy.rule}"
+            recommendation = f"Import `{copy.owner}` from {copy.owner_file} and use it here."
+        elif copy.kind == "constant":
+            title = f"`{module}.{copy.text}` repeats the value of `{owner}` ({copy.rule})"
+            explanation = (
+                f"{copy.file} imports {copy.owner_file} but defines its own `{copy.text}` at "
+                f"line {copy.line_start} with the value of `{copy.owner} = {copy.rule}` "
+                f"({copy.owner_file}, line {copy.owner_line}). {drift}other, and the two "
+                "modules drift apart."
+            )
+            evidence = f"{copy.text} and {copy.owner} are both {copy.rule}"
+            recommendation = (
+                f"Use `{copy.owner}` from {copy.owner_file} instead of a second constant."
+            )
+        else:
+            where = f"`{copy.symbol}` in {copy.file}" if copy.symbol else copy.file
+            title = f"{where} re-implements `{owner}` from {copy.owner_file}"
+            what = "the opposite of what" if copy.negated else "what"
+            explanation = (
+                f"`{copy.text}` at line {copy.line_start} of {copy.file} computes {what} "
+                f"`{copy.owner}` ({copy.owner_file}, line {copy.owner_line}) returns: "
+                f"`{copy.rule}`. {drift}other, and the two copies drift apart."
+            )
+            evidence = (
+                f"`{copy.text}` is {'the opposite of ' if copy.negated else ''}`{copy.rule}` "
+                "with the parameters replaced by the values used here"
+            )
+            call = f"not {copy.owner}(...)" if copy.negated else f"{copy.owner}(...)"
+            recommendation = f"Call `{call}` from {copy.owner_file} instead of repeating it."
+        found.append(
+            Finding(
+                id="",
+                category=Category.ARCHITECTURE,
+                severity=Severity.MEDIUM,
+                source="static:index:reimplemented-rule",
+                file=copy.file,
+                line_start=copy.line_start,
+                line_end=copy.line_end,
+                symbol=copy.symbol or copy.module,
+                title=title,
+                explanation=explanation,
+                evidence=evidence,
+                recommendation=recommendation,
+            )
+        )
+    return found
+
+
 def index_findings(index: ProjectIndex) -> list[Finding]:
     found = []
 
@@ -595,6 +669,7 @@ def scan(workspace: Workspace, index: ProjectIndex) -> tuple[list[Finding], list
         *index_findings(index),
         *unused_findings(workspace, index),
         *clone_findings(workspace, index),
+        *reimplemented_findings(workspace, index),
         *task_findings(workspace, index),
     ]
     return findings, warnings
