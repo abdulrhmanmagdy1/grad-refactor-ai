@@ -710,3 +710,323 @@ def test_scan_reports_the_new_detectors(tmp_path):
     assert by_source["static:rule:unreachable-code"].line_start == 11
     assert by_source["static:rule:unreachable-code"].fixable
     assert by_source["static:index:unused-definition"].symbol == "_unused"
+
+
+# --- business rules written twice ----------------------------------------------------------
+
+DRIVERS = '''
+from datetime import date
+
+
+class Driver:
+    def __init__(self, name: str, license_expires: date) -> None:
+        self.name = name
+        self.license_expires = license_expires
+
+    def can_drive(self, day: date) -> bool:
+        """Whether the licence is still valid on `day`."""
+        return self.license_expires >= day
+'''
+
+
+def copied_rules(tmp_path, files: dict[str, str]) -> list[Finding]:
+    workspace, index = workspace_of(tmp_path, files)
+    return static.reimplemented_findings(workspace, index)
+
+
+def test_method_rule_rewritten_with_a_flipped_or_negated_comparison(tmp_path):
+    found = copied_rules(
+        tmp_path,
+        {
+            "fleet/__init__.py": "",
+            "fleet/drivers.py": DRIVERS,
+            "fleet/trips.py": """
+                from fleet.drivers import Driver
+
+
+                class TripLog:
+                    def __init__(self):
+                        self.trips = []
+
+                    def record(self, driver: Driver, day):
+                        if day <= driver.license_expires:
+                            self.trips.append((driver.name, day))
+
+                    def check(self, driver, day):
+                        if day > driver.license_expires:
+                            raise ValueError("expired")
+                """,
+        },
+    )
+    assert [(f.title, f.line_start) for f in found] == [
+        (
+            "`TripLog.record` in fleet/trips.py re-implements `Driver.can_drive` from "
+            "fleet/drivers.py",
+            9,
+        ),
+        (
+            "`TripLog.check` in fleet/trips.py re-implements `Driver.can_drive` from "
+            "fleet/drivers.py",
+            13,
+        ),
+    ]
+    first, second = found
+    assert first.source == "static:index:reimplemented-rule"
+    assert first.category is Category.ARCHITECTURE and first.severity is Severity.MEDIUM
+    assert not first.fixable and first.symbol == "TripLog.record"
+    assert "drift apart" in first.explanation and "fleet/drivers.py" in first.recommendation
+    assert "the opposite of" in second.explanation
+    assert second.recommendation.startswith("Call `not Driver.can_drive(...)`")
+
+
+def test_function_rule_with_constants_locals_and_de_morgan(tmp_path):
+    found = copied_rules(
+        tmp_path,
+        {
+            "school/__init__.py": "",
+            "school/quizzes.py": """
+                PASS_PERCENT = 70
+
+
+                def is_passing(score, total):
+                    needed = PASS_PERCENT * total
+                    return score * 100 >= needed
+
+
+                def in_range(low, high, first, second):
+                    return low <= first.points and second.points <= high
+                """,
+            "school/certificates.py": """
+                from school import quizzes
+
+
+                def grade(correct, questions):
+                    limit = quizzes.PASS_PERCENT * len(questions)
+                    if correct * 100 < limit:
+                        return "fail"
+                    return "pass"
+
+
+                def issue(correct, questions):
+                    return correct * 100 >= 70 * len(questions)
+
+
+                def review(attempt, low, high):
+                    if attempt.first.points < low or attempt.second.points > high:
+                        raise ValueError("out of range")
+                """,
+        },
+    )
+    assert [(f.symbol, f.line_start) for f in found] == [
+        ("grade", 6),
+        ("issue", 12),
+        ("review", 16),
+    ]
+    assert found[0].title == (
+        "`grade` in school/certificates.py re-implements `quizzes.is_passing` from "
+        "school/quizzes.py"
+    )
+    # The literal 70 inside the copied rule is not reported a second time.
+    assert all("literal" not in f.title for f in found)
+    assert "`quizzes.in_range`" in found[2].title
+
+
+def test_literal_instead_of_a_constant(tmp_path):
+    found = copied_rules(
+        tmp_path,
+        {
+            "school/__init__.py": "",
+            "school/models.py": "class Student:\n    pass\n",
+            "school/quizzes.py": "PASS_PERCENT = 70\n",
+            "school/fees.py": """
+                from decimal import Decimal
+
+                LATE_FEE = Decimal("2.50")
+                """,
+            "school/certificates.py": """
+                from school import quizzes
+
+
+                def issue(student, percent):
+                    if percent >= 70:
+                        return f"certificate for {student}"
+                    return quizzes
+                """,
+            "school/library.py": """
+                from decimal import Decimal
+
+                from school.models import Student
+
+
+                def late_fee_for(student: Student, days: int) -> Decimal:
+                    return days * Decimal("2.5")
+                """,
+        },
+    )
+    assert [f.title for f in found] == [
+        "`certificates.issue` uses the literal 70 instead of `quizzes.PASS_PERCENT`",
+        "`library.late_fee_for` uses the literal Decimal('2.5') instead of `fees.LATE_FEE`",
+    ]
+    assert found[0].line_start == 5 and found[0].category is Category.ARCHITECTURE
+    assert "school/quizzes.py" in found[0].recommendation
+
+
+def test_second_constant_for_the_same_value(tmp_path):
+    (finding,) = copied_rules(
+        tmp_path,
+        {
+            "gym/__init__.py": "",
+            "gym/membership.py": """
+                TRIAL_PERIOD = 14
+
+
+                def billable(days):
+                    return max(days - TRIAL_PERIOD, 0)
+                """,
+            # The names share no word, but both constants are taken from a number of days.
+            "gym/invoices.py": """
+                from gym.membership import billable
+
+                GRACE = 14
+
+
+                def charged(days):
+                    return days - GRACE if days > GRACE else billable(0)
+                """,
+        },
+    )
+    assert finding.title == "`invoices.GRACE` repeats the value of `membership.TRIAL_PERIOD` (14)"
+    assert (finding.file, finding.line_start) == ("gym/invoices.py", 3)
+
+
+def test_other_objects_and_callers_of_the_rule_are_not_copies(tmp_path):
+    found = copied_rules(
+        tmp_path,
+        {
+            "fleet/__init__.py": "",
+            "fleet/drivers.py": DRIVERS,
+            "fleet/permits.py": """
+                from fleet.drivers import Driver
+
+
+                class Permit:
+                    def valid(self, day):
+                        return self.license_expires >= day
+
+
+                def assign(driver: Driver, day):
+                    if driver.can_drive(day) and day <= driver.license_expires:
+                        return driver
+                    return None
+
+
+                def stale(token, day):
+                    return day > token.license_expires
+                """,
+        },
+    )
+    assert found == []
+
+
+def test_everyday_code_is_not_a_reimplemented_rule(tmp_path):
+    found = copied_rules(
+        tmp_path,
+        {
+            "shop/__init__.py": "",
+            "shop/rules.py": """
+                import enum
+
+                MAX_ITEMS = 5
+                PERCENT = 100
+                DAYS_IN_WEEK = 7
+                RETRY_SECONDS = 45
+                LIMIT_A = 70
+                TAG_FIRST = 50
+                TAG_SECOND = 51
+                TIMEOUT = 30
+                HTTP_418_TEAPOT = 418
+
+
+                class Role(enum.Enum):
+                    ADMIN = 1
+                    CLERK = 77
+
+
+                class Order:
+                    def is_open(self):
+                        return self.closed is None
+
+                    def is_empty(self):
+                        return len(self.items) == 0
+
+                    def customer_name(self):
+                        return self.customer.name
+
+                    def by_admin(self):
+                        return self.user.role == Role.ADMIN
+
+                    def same_customer(self, other):
+                        return self.customer == other.customer
+
+                    def is_late(self, day):
+                        return self.due < day
+
+                    def internal(self):
+                        return self.total * 45 > RETRY_SECONDS
+                """,
+            # A second LIMIT_A and a second is_late: neither has a single owner.
+            "shop/twin.py": """
+                LIMIT_A = 70
+
+
+                class Cart:
+                    def is_late(self, day):
+                        return self.due < day
+                """,
+            "shop/checkout.py": """
+                from shop import rules
+                from shop.rules import Order, Role
+
+
+                def check(order: Order, other: Order, day, count, code):
+                    # Trivial rules: a None test, an empty test, lookups of one value.
+                    if order.closed is None or len(order.items) == 0:
+                        return False
+                    if order.user.role == Role.ADMIN or order.customer == other.customer:
+                        return True
+                    # A small count without a shared word, common numbers, a constant
+                    # defined twice, codes numbered in sequence, an enum member and a
+                    # constant whose name spells its value.
+                    if count > 5 or count * 100 > 7 or order.total == 70 + 50 + 51:
+                        return False
+                    if code == 418 or order.total * 77 > 3:
+                        return False
+                    return order.due < day
+
+
+                # An override, another class's `self`, and code that already calls the rule.
+                class Ledger:
+                    def by_admin(self):
+                        return self.user.role == Role.ADMIN
+
+                    def overdue(self, day):
+                        return self.due < day
+
+                    def reminder(self, order, day):
+                        return order.internal() or order.total * 45 > rules.RETRY_SECONDS
+                """,
+            # Literals in tests, and in a module that does not import the owner.
+            "tests/test_rules.py": """
+                from shop.rules import RETRY_SECONDS
+
+
+                def test_retry():
+                    assert RETRY_SECONDS * 45 == 45 * 45
+                """,
+            "standalone.py": """
+                def wait(seconds):
+                    return seconds * 45 + 30
+                """,
+        },
+    )
+    assert found == []
