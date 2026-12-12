@@ -38,6 +38,7 @@ BASES = {
     "7b": ("Qwen/Qwen2.5-Coder-7B-Instruct", "c03e6d358207e414f1eca0bb1891e29f1db0e242"),
     "14b": ("Qwen/Qwen2.5-Coder-14B-Instruct", "aedcc2d42b622764e023cf882b6652e646b95671"),
 }
+CONVERT_LIBS = Path("/tmp/grad/convert-libs")
 LLAMA_CPP_COMMIT = "ce8784bdb153ff7794dde5a50b0ebfa51baa6171"  # vendored by llama-cpp-python 0.3.4
 PINNED = ("transformers", "peft", "accelerate", "safetensors", "tokenizers", "huggingface-hub")
 CORE_PINS = ("pydantic==2.14.1",)
@@ -63,12 +64,12 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def run(command: list[str], name: str, cwd: Path | None = None) -> None:
+def run(command: list[str], name: str, cwd: Path | None = None, env: dict | None = None) -> None:
     log(f"$ {' '.join(command)}")
     started = time.time()
     with open(LOGS / f"{name}.log", "w", encoding="utf-8") as handle:
         process = subprocess.run(
-            command, cwd=cwd, stdout=handle, stderr=subprocess.STDOUT, text=True
+            command, cwd=cwd, env=env, stdout=handle, stderr=subprocess.STDOUT, text=True
         )
     log(f"{name}: exit {process.returncode} after {time.time() - started:.1f} s")
     if process.returncode != 0:
@@ -269,6 +270,27 @@ def train(base: Path) -> Path:
     return out / "adapter"
 
 
+def attached_adapter() -> Path:
+    """The adapter in the attached output of the training kernel the job names."""
+    found = sorted(
+        p.parent
+        for p in Path("/kaggle/input").rglob("adapter_config.json")
+        if p.parent.name == "adapter"
+    )
+    if not found:
+        raise FileNotFoundError(f"no adapter from {JOB['adapter_kernel']} under /kaggle/input")
+    adapter = found[0]
+    weights = adapter / "adapter_model.safetensors"
+    STATUS["adapter"] = {
+        "kernel": JOB["adapter_kernel"],
+        "path": str(adapter),
+        "sha256": sha256_file(weights),
+    }
+    if JOB.get("adapter_sha256") and STATUS["adapter"]["sha256"] != JOB["adapter_sha256"]:
+        raise ValueError("the attached adapter is not the one the job names")
+    return adapter
+
+
 def build_llama_cpp() -> Path:
     folder = TMP / "llama.cpp"
     run(["git", "init", str(folder)], "llama-git-init")
@@ -311,33 +333,37 @@ def build_llama_cpp() -> Path:
         ],
         "llama-build",
     )
-    venv = TMP / "convert-venv"
-    run([sys.executable, "-m", "venv", "--system-site-packages", str(venv)], "convert-venv")
-    python = venv / "bin" / "python"
+    # The converter of that commit expects transformers 4; Kaggle's Python has no
+    # ensurepip, so instead of a virtual environment the converter's packages go to a
+    # folder put first on PYTHONPATH for the merge step only (their other dependencies
+    # are already installed).
     run(
         [
-            str(python),
+            sys.executable,
             "-m",
             "pip",
             "install",
             "--quiet",
+            "--no-deps",
+            "--target",
+            str(CONVERT_LIBS),
             "transformers==4.46.3",
             "tokenizers==0.20.3",
+            "huggingface-hub==0.26.5",
             "sentencepiece==0.2.0",
             str(folder / "gguf-py"),
         ],
         "convert-pip",
     )
-    STATUS["llama_cpp"] = {"commit": LLAMA_CPP_COMMIT, "converter_python": str(python)}
+    STATUS["llama_cpp"] = {"commit": LLAMA_CPP_COMMIT, "converter_libs": str(CONVERT_LIBS)}
     return folder
 
 
 def merge(base: Path, adapter: Path, llama: Path) -> None:
     out = TMP / "gguf"
-    python = TMP / "convert-venv" / "bin" / "python"
     run(
         [
-            str(python),
+            sys.executable,
             str(REPO / "training" / "merge_to_gguf.py"),
             "--base-dir",
             str(base),
@@ -351,6 +377,7 @@ def merge(base: Path, adapter: Path, llama: Path) -> None:
             "Q4_K_M",
         ],
         "merge-gguf",
+        env=dict(os.environ, PYTHONPATH=str(CONVERT_LIBS)),
     )
     target = WORK / "gguf"
     target.mkdir(exist_ok=True)
@@ -386,12 +413,19 @@ def main() -> int:
             STATUS["hardware"] = hardware()
         with Step("bundle"):
             locate_bundle()
-        with Step("install"):
-            install()
-        with Step("download-base"):
-            base = download_base()
-        with Step("train"):
-            adapter = train(base)
+        if JOB.get("adapter_kernel"):
+            # GGUF only, from the adapter another kernel trained (no GPU needed)
+            with Step("adapter"):
+                adapter = attached_adapter()
+            with Step("download-base"):
+                base = download_base()
+        else:
+            with Step("install"):
+                install()
+            with Step("download-base"):
+                base = download_base()
+            with Step("train"):
+                adapter = train(base)
         if JOB.get("gguf", True):
             with Step("llama-cpp"):
                 llama = build_llama_cpp()

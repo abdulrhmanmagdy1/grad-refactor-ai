@@ -323,7 +323,7 @@ def push_bench(args, state: dict) -> str:
 
 
 def push_kernel(
-    slug: str, job: dict, template_name: str, timeout_min: int, kernel_sources=()
+    slug: str, job: dict, template_name: str, timeout_min: int, kernel_sources=(), gpu=True
 ) -> str:
     folder = KERNELS / slug
     folder.mkdir(parents=True, exist_ok=True)
@@ -340,10 +340,10 @@ def push_kernel(
         "language": "python",
         "kernel_type": "script",
         "is_private": True,
-        "enable_gpu": True,
+        "enable_gpu": gpu,
         "enable_tpu": False,
         "enable_internet": True,
-        "machine_shape": ACCELERATOR,
+        **({"machine_shape": ACCELERATOR} if gpu else {}),
         "dataset_sources": [DATASET],
         "competition_sources": [],
         "kernel_sources": [f"{OWNER}/{source}" for source in kernel_sources],
@@ -357,8 +357,7 @@ def push_kernel(
         str(folder),
         "-t",
         str(timeout_min * 60),
-        "--accelerator",
-        ACCELERATOR,
+        *(["--accelerator", ACCELERATOR] if gpu else []),
     )
     note("push", slug=slug, job=job, cli=result.stdout.strip()[-300:])
     return slug
@@ -386,7 +385,7 @@ def wait(slug: str, poll_s: int = 60, limit_min: int = 600) -> str:
 
 
 def fetch(slug: str) -> Path:
-    kind = "training" if "-train-" in slug else "evaluation"
+    kind = "training" if "-train-" in slug or "-gguf-" in slug else "evaluation"
     if "-bench-" in slug:
         kind = "bench"
     destination = ROOT / "runs" / kind / f"kaggle-{slug}"
@@ -440,6 +439,16 @@ def push_review_train(args, state: dict) -> str:
         "records_sha256": records_sha,
         "bundle_sha256": state["bundle_sha256"],
     }
+    if args.adapter_kernel:
+        # only merge and convert the adapter that kernel trained: a CPU session is enough
+        adapter = ROOT / "runs" / "training" / f"kaggle-{args.adapter_kernel}" / "run" / "adapter"
+        job["adapter_kernel"] = args.adapter_kernel
+        job["adapter_sha256"] = sha256_file(adapter / "adapter_model.safetensors")
+        key = sha256_bytes(json.dumps(job, sort_keys=True).encode())[:8]
+        slug = f"grad-refactor-ai-review-gguf-{args.size}-{key}"
+        return push_kernel(
+            slug, job, "train_review_kernel.py", args.timeout_min, (args.adapter_kernel,), False
+        )
     key = sha256_bytes(json.dumps(job, sort_keys=True).encode())[:8]
     slug = f"grad-refactor-ai-review-train-{args.size}-{key}"
     return push_kernel(slug, job, "train_review_kernel.py", args.timeout_min)
@@ -468,6 +477,10 @@ def main() -> int:
     p.add_argument("--base-eval", action="store_true", help="review-train only")
     p.add_argument("--no-gguf", action="store_true", help="review-train only")
     p.add_argument("--records", default="records.jsonl", help="review-train only")
+    p.add_argument(
+        "--adapter-kernel",
+        help="review-train only: make the GGUF from this fetched kernel's adapter, no training",
+    )
     p.add_argument("--model", choices=("3b", "14b", "32b"), default="14b", help="bench only")
     p.add_argument("--trained-kernel", help="bench only: the slug of a fetched review-train kernel")
     p.add_argument(
