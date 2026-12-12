@@ -322,8 +322,40 @@ def push_bench(args, state: dict) -> str:
     return push_kernel(slug, job, "bench_kernel.py", args.timeout_min, sources)
 
 
+def upload_adapter(adapter: Path) -> str:
+    """Upload a fetched adapter as a private dataset; returns the dataset's name.
+
+    Kaggle does not attach the output of a kernel that ended in an error, so an adapter
+    whose training kernel failed later (in the GGUF step) reaches a new kernel this way.
+    """
+    weights = adapter / "adapter_model.safetensors"
+    name = f"grad-refactor-ai-adapter-{sha256_file(weights)[:12]}"
+    stage = RUNS / "adapter-stage" / name
+    stage.mkdir(parents=True, exist_ok=True)
+    for path in adapter.iterdir():
+        if path.is_file():
+            (stage / path.name).write_bytes(path.read_bytes())
+    metadata = {"title": name, "id": f"{OWNER}/{name}", "licenses": [{"name": "other"}]}
+    (stage / "dataset-metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
+    if kaggle("datasets", "status", f"{OWNER}/{name}", check=False).returncode != 0:
+        kaggle("datasets", "create", "-p", str(stage), "--dir-mode", "skip")
+    deadline = time.time() + 1800
+    while time.time() < deadline:
+        if kaggle("datasets", "status", f"{OWNER}/{name}", check=False).stdout.strip() == "ready":
+            break
+        time.sleep(20)
+    note("upload-adapter", dataset=f"{OWNER}/{name}", adapter_sha256=sha256_file(weights))
+    return name
+
+
 def push_kernel(
-    slug: str, job: dict, template_name: str, timeout_min: int, kernel_sources=(), gpu=True
+    slug: str,
+    job: dict,
+    template_name: str,
+    timeout_min: int,
+    kernel_sources=(),
+    gpu=True,
+    datasets=(),
 ) -> str:
     folder = KERNELS / slug
     folder.mkdir(parents=True, exist_ok=True)
@@ -344,7 +376,7 @@ def push_kernel(
         "enable_tpu": False,
         "enable_internet": True,
         **({"machine_shape": ACCELERATOR} if gpu else {}),
-        "dataset_sources": [DATASET],
+        "dataset_sources": [DATASET, *(f"{OWNER}/{name}" for name in datasets)],
         "competition_sources": [],
         "kernel_sources": [f"{OWNER}/{source}" for source in kernel_sources],
         "model_sources": [],
@@ -444,10 +476,11 @@ def push_review_train(args, state: dict) -> str:
         adapter = ROOT / "runs" / "training" / f"kaggle-{args.adapter_kernel}" / "run" / "adapter"
         job["adapter_kernel"] = args.adapter_kernel
         job["adapter_sha256"] = sha256_file(adapter / "adapter_model.safetensors")
+        dataset = upload_adapter(adapter)
         key = sha256_bytes(json.dumps(job, sort_keys=True).encode())[:8]
         slug = f"grad-refactor-ai-review-gguf-{args.size}-{key}"
         return push_kernel(
-            slug, job, "train_review_kernel.py", args.timeout_min, (args.adapter_kernel,), False
+            slug, job, "train_review_kernel.py", args.timeout_min, gpu=False, datasets=(dataset,)
         )
     key = sha256_bytes(json.dumps(job, sort_keys=True).encode())[:8]
     slug = f"grad-refactor-ai-review-train-{args.size}-{key}"

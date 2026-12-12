@@ -1,10 +1,10 @@
 {
   "dataset": "abdelrhmanadel208/grad-refactor-ai-bundle",
   "private": true,
-  "bundle_sha256": "1bd9bca6e2d1d48849cd5a5780e39eff45eac7dc9b40c9f987c5302bf8e24188",
-  "zip_sha256": "6ebdc3186c46da66aee57ae163a8b25546fc008309746c13720dddd5d3d36ce2",
+  "bundle_sha256": "77a50370adc02dd9a1a0b024e64113dd160ef2c2d0fb7809816361039216a45d",
+  "zip_sha256": "8ac231facc59cf98fb4b94b75776e34a78c933cc117237eeb2512ec1e076ccfa",
   "adapter": null,
-  "git_head": "a755d08d938a31e99b07d0c3991d450ad64604a5",
+  "git_head": "52865e3cf0dfbba96061c9a5d63640f96e7f858b",
   "git_dirty": false,
-  "uploaded_at": "2026-10-27T18:21:41+00:00"
+  "uploaded_at": "2026-12-12T13:30:54+00:00"
 }

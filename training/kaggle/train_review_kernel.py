@@ -274,11 +274,11 @@ def train(base: Path) -> Path:
 
 
 def attached_adapter() -> Path:
-    """The adapter in the attached output of the training kernel the job names."""
+    """The attached adapter (a dataset uploaded from the training kernel's output)."""
     found = sorted(
         p.parent
         for p in Path("/kaggle/input").rglob("adapter_config.json")
-        if p.parent.name == "adapter"
+        if (p.parent / "adapter_model.safetensors").exists()
     )
     if not found:
         raise FileNotFoundError(f"no adapter from {JOB['adapter_kernel']} under /kaggle/input")
