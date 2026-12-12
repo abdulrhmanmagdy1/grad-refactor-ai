@@ -353,11 +353,34 @@ def build_llama_cpp() -> Path:
             "transformers==4.46.3",
             "tokenizers==0.20.3",
             "huggingface-hub==0.26.5",
-            "sentencepiece==0.2.0",
             str(folder / "gguf-py"),
         ],
         "convert-pip",
     )
+    # gguf-py imports sentencepiece (Qwen's vocabulary does not use it); the image may
+    # lack it, and the version pinned before had no wheel for the image's Python 3.13.
+    has_sentencepiece = (
+        subprocess.run(
+            [sys.executable, "-c", "import sentencepiece"], capture_output=True
+        ).returncode
+        == 0
+    )
+    if not has_sentencepiece:
+        run(
+            [
+                sys.executable,
+                "-m",
+                "pip",
+                "install",
+                "--quiet",
+                "--only-binary",
+                ":all:",
+                "--target",
+                str(CONVERT_LIBS),
+                "sentencepiece",
+            ],
+            "convert-pip-sentencepiece",
+        )
     STATUS["llama_cpp"] = {"commit": LLAMA_CPP_COMMIT, "converter_libs": str(CONVERT_LIBS)}
     return folder
 
