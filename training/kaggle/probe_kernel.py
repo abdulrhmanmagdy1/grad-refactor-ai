@@ -64,10 +64,19 @@ def step(name, function, *args):
 
 
 def bundle() -> None:
+    """The bundle dataset, as Kaggle mounts it: an extracted tree or bundle.zip."""
+    import shutil
+
+    manifests = sorted(Path("/kaggle/input").rglob("bundle-manifest.json"))
     zips = sorted(Path("/kaggle/input").rglob("bundle.zip"))
-    REPO.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(zips[0]) as archive:
-        archive.extractall(REPO)
+    if manifests:
+        shutil.copytree(manifests[0].parent, REPO)
+    elif zips:
+        REPO.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(zips[0]) as archive:
+            archive.extractall(REPO)
+    else:
+        raise FileNotFoundError("no bundle under /kaggle/input")
     manifest = json.loads((REPO / "bundle-manifest.json").read_text(encoding="utf-8"))
     if manifest["bundle_sha256"] != JOB["bundle_sha256"]:
         raise ValueError("the bundle is not the one the job expects")
