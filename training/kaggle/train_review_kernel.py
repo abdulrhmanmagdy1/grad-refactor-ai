@@ -100,17 +100,20 @@ class Step:
 
 
 def hardware() -> dict:
-    smi = subprocess.run(
-        ["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"],
-        capture_output=True,
-        text=True,
-    )
+    gpu = "none (CPU session)"
+    if shutil.which("nvidia-smi"):
+        smi = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"],
+            capture_output=True,
+            text=True,
+        )
+        gpu = smi.stdout.strip()
     disk = shutil.disk_usage("/tmp")
     return {
         "python": sys.version.split()[0],
         "platform": platform.platform(),
         "cpu_count": os.cpu_count(),
-        "nvidia_smi": smi.stdout.strip(),
+        "nvidia_smi": gpu,
         "tmp_free_gb": round(disk.free / 2**30, 1),
     }
 
