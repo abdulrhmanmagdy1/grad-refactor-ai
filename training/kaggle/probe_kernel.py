@@ -132,13 +132,23 @@ def evaluate(spec: dict, path: Path) -> dict:
     sys.path.insert(0, str(REPO / "src"))
     import jinja2
     import llama_cpp
+    from jinja2.sandbox import ImmutableSandboxedEnvironment
 
     from refactor_ai.project import agents
 
     llm = llama_cpp.Llama(model_path=str(path), n_ctx=8192, n_gpu_layers=-1, seed=0, verbose=False)
-    template = jinja2.Environment(loader=jinja2.BaseLoader()).from_string(
-        llm.metadata["tokenizer.chat_template"]
+    # A sandboxed environment, as transformers renders chat templates; the template comes
+    # from the checksum-verified GGUF but is still code from a download.
+    environment = ImmutableSandboxedEnvironment(
+        trim_blocks=True, lstrip_blocks=True, extensions=["jinja2.ext.loopcontrols"]
     )
+    environment.filters["tojson"] = lambda value, **kwargs: json.dumps(value, **kwargs)
+
+    def raise_exception(message):
+        raise jinja2.exceptions.TemplateError(message)
+
+    environment.globals["raise_exception"] = raise_exception
+    template = environment.from_string(llm.metadata["tokenizer.chat_template"])
     records = [
         json.loads(line)
         for line in (REPO / "datasets/review_train/v1/external/humanevalfix.jsonl")
