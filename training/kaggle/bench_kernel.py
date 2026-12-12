@@ -31,6 +31,15 @@ from pathlib import Path
 JOB = {}  # replaced by lane.py
 
 MODELS = {
+    # Qwen3-Coder (2025), a mixture of experts with 3B of its 30B parameters active per
+    # token: it needs a newer llama.cpp than the Qwen2.5 models, hence its own wheel.
+    "qwen3-30b": {
+        "repo": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+        "revision": "b17cb02dd882d5b6ab62fc777ad2995f19668350",
+        "file": "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf",
+        "sha256": "fadc3e5f8d42bf7e894a785b05082e47daee4df26680389817e2093056f088ad",
+        "llama": "0.3.19",
+    },
     "3b": {
         "repo": "Qwen/Qwen2.5-Coder-3B-Instruct-GGUF",
         "revision": "f74adce6aa16316c625447af059dbebe4983757c",
@@ -174,7 +183,7 @@ def install() -> None:
         "unsafe-best-match",
         "--extra-index-url",
         LLAMA_INDEX,
-        "llama-cpp-python==0.3.4",
+        f"llama-cpp-python=={MODELS.get(JOB.get('model'), {}).get('llama', '0.3.4')}",
         "diskcache==5.6.3",
         "numpy<2.3",
         "typing-extensions",
