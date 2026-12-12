@@ -19,6 +19,7 @@ fixes; the summary says so. Model calls and their raw outputs are recorded.
 from __future__ import annotations
 
 import ast
+import builtins
 import re
 import sys
 import textwrap
@@ -597,9 +598,44 @@ class ProjectReviewer:
                 )
         return candidates
 
+    def _defines(self, file: str, names: list[str]) -> bool:
+        """Whether `file` defines, imports or has built in every one of `names` at module
+        level (or imports with `*`, which may bring any name)."""
+        try:
+            tree = ast.parse("\n".join(self._lines(file)))
+        except (SyntaxError, ValueError):
+            return False
+        known = set(dir(builtins))
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                known.add(node.name)
+            elif isinstance(node, (ast.Import, ast.ImportFrom)):
+                for alias in node.names:
+                    if alias.name == "*":
+                        return True
+                    known.add(alias.asname or alias.name.split(".")[0])
+            elif isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                known.update(n.id for t in targets for n in ast.walk(t) if isinstance(n, ast.Name))
+        return all(name in known for name in names)
+
+    def _false_undefined_claim(self, finding: Finding) -> bool:
+        """A model finding that calls a name of the file undefined or not imported, or that
+        complains about code it was not shown."""
+        claims, names = agents.undefined_name_claim(finding.explanation)
+        return claims and (not names or self._defines(finding.file, names))
+
     def _checked(self, candidates: list[Finding], counts: dict) -> list[Finding]:
-        """Keep the model findings that the finding checker judges real."""
+        """Keep the model findings that the finding checker judges real. A finding that
+        calls a name the file defines or imports undefined is dropped first: the finders see
+        one function, and ruff reports the names that really are undefined (F821)."""
         kept = []
+        for finding in [f for f in candidates if self._false_undefined_claim(f)]:
+            candidates.remove(finding)
+            counts["dropped_known_name"] = counts.get("dropped_known_name", 0) + 1
+            self.outcome.dropped.append(
+                {"finding": finding.model_dump(mode="json"), "reason": "names-defined-in-file"}
+            )
         candidates.sort(key=lambda f: (SEVERITY_ORDER[f.severity], f.file or "", f.line_start or 0))
         for finding in candidates[: self.settings.max_findings_checked]:
             lines = self._lines(finding.file)

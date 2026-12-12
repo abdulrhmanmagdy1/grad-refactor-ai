@@ -1,4 +1,4 @@
-"""Prompts and output parsers of the project review agents (prompt version project-v5).
+"""Prompts and output parsers of the project review agents (prompt version project-v6).
 
 Seven model roles, each with its own prompt and a strict parser:
 
@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from refactor_ai.contracts import ChatMessage
 from refactor_ai.task_format import parse_refactor_output
 
-PROMPT_VERSION = "project-v5"
+PROMPT_VERSION = "project-v6"
 # How much of the project README the finders see as the description of intended behavior.
 MAX_DESCRIPTION = 800
 SEVERITIES = ("high", "medium", "low")
@@ -98,8 +98,12 @@ def bug_messages(
         f"{_description(description)}"
         f"Find real bugs in the Python function `{qualname}`. File line numbers are on the left.\n"
         f"Look for:\n{patterns}\n{ELSEWHERE}\n{_known(known)}\n\n"
+        "Report the line that holds the wrong condition, value, argument or call, not a line "
+        "near it. In the problem, say what should happen (by the docstring, the name or the "
+        "project description) and what the code on that line does instead.\n"
         'Return JSON: {"findings": [{"line": <line number>, "code": "<the exact code on that '
-        'line>", "problem": "<one sentence>", "severity": "high|medium|low"}]}\n'
+        'line>", "problem": "<one sentence: what should happen and what this line does '
+        'instead>", "severity": "high|medium|low"}]}\n'
         'Report at most 3 bugs. If there is no real bug, return {"findings": []}. Do not report '
         "style, naming or missing documentation.\n\n"
         f"```python\n{numbered(code, first_line)}\n```"
@@ -145,8 +149,9 @@ def architecture_messages(project_map: str, known: list[str]) -> list[ChatMessag
         "to decide its role. Look in particular for: a lower layer (data, models, storage, "
         "domain rules) importing a higher one (reports, formatting, user interface, command "
         "line, web); the same business rule implemented in more than one module; one module "
-        "doing several unrelated jobs; modules coupled through shared global state. Name the "
-        "modules and functions involved; do not report a problem you cannot tie to them.\n"
+        "doing several unrelated jobs (name the module and each job with its functions); "
+        "modules coupled through shared global state. Name the modules and functions "
+        "involved; do not report a problem you cannot tie to them.\n"
         f"{_known(known)}\n\n{project_map}\n\n"
         'Return JSON: {"summary": "<two or three sentences>", "issues": [{"title": "<short>", '
         '"modules": ["<module name from the map>"], "problem": "<one sentence>", '
@@ -587,6 +592,31 @@ def spec_test_source(code: str, name: str) -> str:
 def normalize_code(text: str) -> str:
     """Code without any whitespace, so a quote matches however the model spaced it."""
     return "".join(text.split())
+
+
+# A finding that says a name is undefined, not imported or raises NameError.
+_UNDEFINED_CLAIM = re.compile(
+    r"\b(?:not defined|undefined|never defined|not imported|not declared|NameError)\b", re.I
+)
+# The model complaining that it was not shown the code around the function.
+_NOT_SHOWN = re.compile(r"\b(?:provided code|code (?:shown|provided)|snippet|not shown)\b", re.I)
+_QUOTED_NAME = re.compile(
+    r"[`'\"]([A-Za-z_][A-Za-z0-9_]*)(?:\.[A-Za-z0-9_.]+)?(?:\([^)]*\))?[`'\"]"
+)
+
+
+def undefined_name_claim(problem: str) -> tuple[bool, list[str]]:
+    """Whether a finding claims that names are undefined, and the names it quotes.
+
+    The finders are told that names they do not see are defined elsewhere, yet they still
+    report them; such a claim about a name the file defines or imports is false (and ruff
+    reports the real ones, F821)."""
+    if not _UNDEFINED_CLAIM.search(problem):
+        return False, []
+    names = list(dict.fromkeys(_QUOTED_NAME.findall(problem)))
+    if not names and _NOT_SHOWN.search(problem):
+        return True, []
+    return bool(names), names
 
 
 def quote_matches(quote: str, lines: list[str], line: int, slack: int = 1) -> int | None:
