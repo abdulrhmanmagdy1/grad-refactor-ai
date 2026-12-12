@@ -1,0 +1,73 @@
+{
+  "protocol": "project-bench-v4",
+  "split": "test3",
+  "projects": {
+    "crm": "0c655887f21c41729ed10245e4c6fcce303b31a44cac0dc92512d4c9bc252f2a",
+    "delivery": "b4cffd20a4360aa1c17fd7834cee49253999d3de6c1de5a9c52264fcc12838bb",
+    "gym": "68eb02f069f90ede4b2a5267b0f8e93f5618dcc8de245c7a29a380228ae279c6",
+    "helpdesk": "567512a4157d21ffbf557d592259091e5e7a98ac8f74f4265a4674874b26db8a",
+    "orders": "32094afeb1f7c69ce9b6c1d00af9f0721bcd6df18b9f9138ce4f68ec203d3f0c",
+    "pharmacy": "c114a150630a277e92cf9e6595984d4adaf12498f2b097e131f3c72b1fe275e6",
+    "rental": "c4b936106b3fc9dddc52a5dc6968761c473879872a9edaf66218518b30641c2d",
+    "voting": "09e5ec1f3c4cca231f0ad0f64345f5407f486b0da7ce13500a49691c257fa01a"
+  },
+  "code": {
+    "scripts/project_benchmark.py": "2924f52df3b02c95cc36995e04d51506b83338c1e4da60beb5e62a232720bb17",
+    "src/refactor_ai/project/__init__.py": "9d5be7daa150138ed5905bc3356684a1e7f258fc6eaa9a56af700cebd36e8444",
+    "src/refactor_ai/project/agents.py": "82b55a33cc8cbfb15f9a228f559f999a4c8d57085c76c920c893f69cb6a0e457",
+    "src/refactor_ai/project/benchmark.py": "7f085de275a02722cb5e1b0d20bbfd9191ecb48b77171d99279a685cb04183c6",
+    "src/refactor_ai/project/clones.py": "5065b18d080f75854ffd3a1b60a045f41c7a88555cbf5fef9401501f281b52ba",
+    "src/refactor_ai/project/deadcode.py": "733e665968447caa17dd6ad869ace9e8f1a59ac54a9d75072ce26d36ca60c72b",
+    "src/refactor_ai/project/fixes.py": "2cc6ee4b2058d5acf5226293338409ec75f427b83b322cb162ad79d3e41eec5a",
+    "src/refactor_ai/project/index.py": "2d38758d2bd2f609721215c1ac7260027b2d40e0dd1a7e3d9a30bf94acf9084b",
+    "src/refactor_ai/project/models.py": "55e4aef1fc4c5494ecf8cf072830b021ddb84374ca2afb48ef836bcc80957938",
+    "src/refactor_ai/project/reimplemented.py": "5645dc7e93adee5be5a352cf42e49cec7d202b17cef6e06548a4b31b2163f5f2",
+    "src/refactor_ai/project/review.py": "77452a3ec49762ecc7d1fa4dac2ecf43372e816253c7dbda86061245fb062e0b",
+    "src/refactor_ai/project/rules.py": "3f74bc9e53fc2754ecf911e1be071cb3cbe51a710cfcb884f457c48060e1d6ae",
+    "src/refactor_ai/project/runtime.py": "14cc50c94ae73d0432ad9c200aa1a458787d24bc88cf37c1d9286260ab4191ee",
+    "src/refactor_ai/project/service.py": "4fc4db911ee87906eb83b32d70453008c9d9481639c4a390e8108d63f18a4515",
+    "src/refactor_ai/project/static.py": "89ee054108ea74ac1b03f5abbcac98f02bcf6a6984550add91c42c5cd05ec329",
+    "src/refactor_ai/project/testrun.py": "1749f59bfe1e312396eb80155132b6fe8b1eeca24a4bdc2b1e0b79e47ffc2476",
+    "src/refactor_ai/project/typecheck.py": "ea2075872bde02fc0f1d20399128a7c9b7f5ea4fe7080db2c79b37cbce1cb7de",
+    "src/refactor_ai/project/workspace.py": "08ef139a256fdf6ceaf6800bc45f88514df752c69cbeb65447defe5bff7615e8",
+    "src/refactor_ai/providers/gguf.py": "212812359e36fd5491f3e3d433ecc5e75f5f25389403d6a323557e6a6145a8d2",
+    "src/refactor_ai/providers/gguf_worker.py": "1c07e17b3f20f7cbf797674280152112f68ff9d73ea6e6649724b4a9d37e3258"
+  },
+  "settings": {
+    "max_calls": 260,
+    "time_limit_s": 6000,
+    "bug_functions": 60,
+    "quality_windows": 30,
+    "window_lines": 160,
+    "max_fixes": 20,
+    "max_findings_checked": 60,
+    "fix_steps": 4,
+    "run_tests": true,
+    "finder_tokens": 512,
+    "architecture_tokens": 700,
+    "checker_tokens": 160,
+    "fixer_tokens": 1200,
+    "reviewer_tokens": 256,
+    "spec_functions": 8,
+    "spec_tokens": 700,
+    "spec_checks": 2,
+    "max_input_tokens": 6000,
+    "call_timeout_s": 240.0,
+    "seed": 42
+  },
+  "model": {
+    "model_id": "bartowski/Qwen2.5-Coder-14B-Instruct-GGUF",
+    "model_revision": "5b379ec4bf71bafecb5f9081ad28b19939128988",
+    "gguf_file": "Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf",
+    "gguf_sha256": "2946d28c9e1bb2bcae6d42e8678863a31775df6f740315c7d7e6d6b6411f5937",
+    "context_tokens": 8192
+  },
+  "matching": {
+    "line_tolerance": 2
+  },
+  "frozen_at": "2026-12-12T18:48:20+00:00",
+  "git": {
+    "commit": "136184aedaf6b4eb00fded044777a6b9e9235103",
+    "dirty": true
+  }
+}
