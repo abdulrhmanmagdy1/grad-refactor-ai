@@ -375,9 +375,10 @@ def build_llama_cpp() -> Path:
                 "--quiet",
                 "--only-binary",
                 ":all:",
+                "--no-deps",
                 "--target",
                 str(CONVERT_LIBS),
-                "sentencepiece",
+                "sentencepiece==0.2.1",  # the first release with Python 3.13 wheels
             ],
             "convert-pip-sentencepiece",
         )
