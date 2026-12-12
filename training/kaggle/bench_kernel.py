@@ -51,6 +51,7 @@ MODELS = {
     },
 }
 LLAMA_INDEX = "https://abetlen.github.io/llama-cpp-python/whl/cu124"
+CUDA12_LIBS = ("nvidia-cuda-runtime-cu12==12.4.127", "nvidia-cublas-cu12==12.4.5.8")
 WORK = Path("/kaggle/working")
 TMP = Path("/tmp/grad")
 REPO = TMP / "repo"
@@ -182,6 +183,18 @@ def install() -> None:
     ]
     if run(llama, "llama-install", cwd=REPO, env=env) != 0:
         raise RuntimeError("installing llama-cpp-python failed")
+    # The wheel is built for CUDA 12, and Kaggle's image now ships CUDA 13 only: the
+    # CUDA 12 runtime and cuBLAS come from NVIDIA's pip packages (the driver runs both),
+    # put on the library path of this process and of the benchmark it starts.
+    cuda12 = [*uv, "pip", "install", "--python", str(venv_python()), *CUDA12_LIBS]
+    if run(cuda12, "cuda12-install", cwd=REPO, env=env) != 0:
+        raise RuntimeError("installing the CUDA 12 runtime failed")
+    site = next((REPO / ".venv" / "lib").glob("python3*/site-packages"))
+    libs = [str(site / "nvidia" / name / "lib") for name in ("cuda_runtime", "cublas")]
+    os.environ["LD_LIBRARY_PATH"] = ":".join(
+        [*libs, *filter(None, [os.environ.get("LD_LIBRARY_PATH")])]
+    )
+    STATUS["cuda12_libs"] = libs
     probe = subprocess.run(
         [
             str(venv_python()),
