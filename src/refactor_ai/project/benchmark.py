@@ -35,8 +35,10 @@ from refactor_ai.project.workspace import IntakeError, Workspace, extract_projec
 
 # v1 froze the test split with prompt version project-v3; v2 adds the spec tests
 # (project-v4) and a second, new test split; v3 adds mypy and spec-test repair (project-v5)
-# with a third split.
-PROTOCOL_ID = "project-bench-v3"
+# with a third split; v4 reviews every function and line, adds the dead-code, clone,
+# path-traversal, HTML-escaping and re-implemented-rule detectors and the module purposes
+# in the architecture map, and is measured on test3 again and on a fourth, new split.
+PROTOCOL_ID = "project-bench-v4"
 DATASET_ROOT = Path("datasets") / "project_bench" / "v1"
 SPLITS = ("dev", "test", "test2", "test3", "test4")
 # Splits that run only under a freeze record.

@@ -39,9 +39,15 @@ RESULTS = ROOT / "experiments" / "evaluation" / "project-bench"
 FREEZE = RESULTS / "freeze.json"
 
 
+# Protocol v4 freezes test3 a second time; the v3 record (freeze-test3.json) stays as it is.
+V4_FREEZES = {"test3": "freeze-test3-v4.json", "test4": "freeze-test4.json"}
+
+
 def freeze_path(split: str) -> Path:
-    """The freeze record of a protected split (test: v1, test2: v2)."""
-    return FREEZE if split == "test" else RESULTS / f"freeze-{split}.json"
+    """The freeze record of a protected split (test: v1, test2: v2, test3 and test4: v4)."""
+    if split == "test":
+        return FREEZE
+    return RESULTS / V4_FREEZES.get(split, f"freeze-{split}.json")
 
 
 ARMS = ("static", "full")
