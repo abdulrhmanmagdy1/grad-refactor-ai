@@ -1,0 +1,50 @@
+{
+  "protocol": "project-bench-v4",
+  "split": "test4",
+  "arm": "static",
+  "started_at": "2026-12-12T18:58:51+00:00",
+  "projects": {
+    "boatyard": "a334af1807f35bcbe3a75fab00a966bd957bb3f5273dbb481ac818902a4b3b7f",
+    "catering": "c376f560779baed2ae199ae352ecd855c5c638038cafdf7b67a3af426d33fc3a",
+    "claims": "d4c4f23d4cc47b6524edc6464a4d92e9bde8ef4bbc83dbbe6464285f05700686",
+    "coworking": "d1b37d70d9fdedb4f332a49c039c86f1f9a497e0f6d9198bae2dea536f2f4f85",
+    "festival": "4a91c180abfcdedbd32178438c094f0248477e4eadec0106f00ec44b8324def5",
+    "harvest": "6747e58fe6259954a5efd368ed6e08e59c4ee322375f1f3a3654636f51b5f472",
+    "laundromat": "1f7f986bd10be24b9dd6dd7ee53bc2e0bf51bed5ccae88aed8ef0f81cdc357f8",
+    "translation": "66fdceff45fba2239ebfa36d06afb305ae50d91878d0ddd73db074fcfd8c286f"
+  },
+  "settings": {
+    "max_calls": 260,
+    "time_limit_s": 6000,
+    "bug_functions": 60,
+    "quality_windows": 30,
+    "window_lines": 160,
+    "max_fixes": 20,
+    "max_findings_checked": 60,
+    "fix_steps": 4,
+    "run_tests": true,
+    "finder_tokens": 512,
+    "architecture_tokens": 700,
+    "checker_tokens": 160,
+    "fixer_tokens": 1200,
+    "reviewer_tokens": 256,
+    "spec_functions": 8,
+    "spec_tokens": 700,
+    "spec_checks": 2,
+    "max_input_tokens": 6000,
+    "call_timeout_s": 240.0,
+    "seed": 42
+  },
+  "model": null,
+  "frozen": false,
+  "freeze_problems": [
+    "projects differs from the freeze record"
+  ],
+  "git": {
+    "commit": "",
+    "dirty": false
+  },
+  "python": "3.11.15",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "finished_at": "2026-12-12T18:59:25+00:00"
+}

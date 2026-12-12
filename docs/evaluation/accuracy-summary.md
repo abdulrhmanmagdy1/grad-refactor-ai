@@ -10,11 +10,14 @@ There is no single "accuracy" for this project, because it has two modes that do
 |---|---|---|
 | One function, fine-tuned model, single agent (arm C) | Refactoring accepted (all checks pass) | **79.5%** (70/88) |
 | One function, fine-tuned model, multi-agent (arm D) | Refactoring accepted (all checks pass) | **39.8%** (35/88) |
-| Whole project, final version, 14B model | Known problems found | **58.5%** (31/53) |
-| Whole project, final version, 14B model | Logic bugs found | **62.5%** (15/24) |
-| Whole project, final version, 14B model | Security problems found | **75.0%** (6/8) |
-| Whole project, static checks only (no AI) | Known problems found | **34.0%** (18/53) |
-| Whole project, all runs | Fixes marked "ready" that broke a test | **0 of 11** |
+| Whole project, final version (v4), 14B model, test3 and test4 | Known problems found | **70.8%** (75/106) |
+| ... test3 (never used for tuning) | Known problems found | **71.7%** (38/53) |
+| ... test4 (new, never reviewed before the freeze) | Known problems found | **69.8%** (37/53) |
+| ... both | Logic bugs found | **70.8%** (34/48) |
+| ... both | Security problems found | **87.5%** (14/16) |
+| Whole project, static checks only (no AI), v4, both | Known problems found | **43.4%** (46/106) |
+| Whole project, previous version (v3) on test3 | Known problems found | 58.5% (31/53) |
+| Whole project, all frozen runs (v1 to v4) | Fixes marked "ready" that broke a test | **0 of 19** |
 
 ## 2. Mode 1: one function (guard-clause refactoring)
 
@@ -53,7 +56,37 @@ Fine-tuning details: LoRA adapter on Qwen2.5-Coder-0.5B, 627 training records, 8
 
 Each test set is 8 small Python projects with problems written in on purpose, each with hidden tests. "Found" means a separate judge, who did not know which system produced the finding, confirmed that the finding describes the known problem. A finding that only lands on the right line does not count.
 
-### Final version (test set 3, never used for tuning)
+### Final version v4 (test3 and test4, frozen before any v4 review)
+
+Protocol `project-bench-v4` (freeze records `freeze-test3-v4.json` and `freeze-test4.json`, commit 685f4a1), Qwen2.5-Coder-14B Q4_K_M on Kaggle. v4 reviews every function and every line (v3 showed the bug finder only 12 functions and skipped parts of long files), adds deterministic detectors for dead code, copied code, path traversal, unescaped HTML and business rules re-implemented in another module, and gives the architecture agent each module's purpose. All of it was designed on the dev, test and test2 splits. test4 was written by four new authors for this measurement and had never been reviewed.
+
+| Problem type | test3 static | test3 full | test4 static | test4 full | Both, full |
+|---|---|---|---|---|---|
+| **All problems** | 23/53 | **38/53 (71.7%)** | 23/53 | **37/53 (69.8%)** | **75/106 (70.8%)** |
+| Logic bugs | 5/24 | 18/24 | 4/24 | 16/24 | 34/48 (70.8%) |
+| Security | 5/8 | 7/8 | 7/8 | 7/8 | 14/16 (87.5%) |
+| Code quality | 9/13 | 9/13 | 7/13 | 8/13 | 17/26 (65.4%) |
+| Architecture | 4/8 | 4/8 | 5/8 | 6/8 | 10/16 (62.5%) |
+
+The full system found every problem the static checks found and 15 (test3) and 14 (test4) more (exact McNemar p = 0.00006 and 0.0001). On test3 it found 38 problems where v3 found 31.
+
+| Measure | test3 | test4 |
+|---|---|---|
+| Problems located (a finding on the place, before the judge) | 48/53 | 49/53 |
+| Findings | 311 | 336 |
+| ... on a known problem | 91 (29%) | 95 (28%) |
+| Trap locations flagged (correct code that looks suspicious) | 11/16 | 13/16 |
+| Fixable bugs solved by some proposed fix | 18/32 | 17/32 |
+| Fixable bugs solved by fixes marked "ready" | 4/32 | 3/32 |
+| Fixes marked "ready" that broke a test | 0 of 5 | 0 of 3 |
+| Median review time per project | 24.7 min | 23.7 min |
+
+**What limits the result.** Ten of the problems located on test3 and twelve on test4 were not confirmed: the finding was on the right place but described something else, mostly deep nesting and numbers repeated across modules (quality), a module doing several jobs and a rule copied with changes (architecture). The system is also noisy: about 40 findings per project, a little under a third on a known problem, and most trap locations are flagged. The rest of the findings were not judged, so they may be false alarms or real problems nobody seeded.
+
+The development runs on test2 (seen during development, so optimistic) gave 46/55 (84%) for v4 with the 14B, 31/55 with the 3B and 30/55 with a 3B fine-tuned on the new review data (`experiments/evaluation/project-bench/v4/test2-development/`). The fine-tuned 3B found bugs in functions it had never seen better than the base model (HumanEvalFix: 55% against 41%) and reported half as many findings on test2, but its descriptions were often wrong, so it did not raise the confirmed count; the 14B is the model of the final version.
+
+### Previous version v3 (test set 3)
+
 
 Prompt version `project-v5`, Qwen2.5-Coder-14B, run under a full freeze. All 784 model calls succeeded.
 
@@ -138,5 +171,7 @@ This is a ceiling for orientation, not a fair contest. The projects and the judg
 | Fine-tuning run | `experiments/training/full-2026-10-21.json` |
 | Project review, test 1 (3B, 14B, 32B) | `experiments/evaluation/project-bench/report-models.md` |
 | Project review, test 2 and Claude | `experiments/evaluation/project-bench/test2/report-with-claude.md` |
-| Project review, final (test 3) | `experiments/evaluation/project-bench/test3/report.md` |
+| Project review, v3 (test 3) | `experiments/evaluation/project-bench/test3/report.md` |
+| Project review, final v4 (test3, test4) | `experiments/evaluation/project-bench/v4/test3/report.md`, `.../v4/test4/report.md` |
+| v4 judge labels and pairs | `experiments/evaluation/project-bench/v4/judge/` |
 | Scoring rules and freeze procedure | `docs/evaluation/project-benchmark.md` |

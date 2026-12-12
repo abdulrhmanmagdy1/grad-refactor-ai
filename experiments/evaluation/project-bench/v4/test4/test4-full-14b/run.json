@@ -1,0 +1,57 @@
+{
+  "protocol": "project-bench-v4",
+  "split": "test4",
+  "arm": "full-14b",
+  "started_at": "2026-12-12T18:59:26+00:00",
+  "projects": {
+    "boatyard": "8bf0f3930f5b866151b05540bf297712a141e39a00668e9c4caba660ca15705a",
+    "catering": "177397d6750fd9d3e8baa64613b12fc608dcac751d57bc5a2b3b5289a674aac0",
+    "claims": "156bfc1993b2a1e02e49d1b2bac9dfcf21e713792d4056547a6a197d5a3ed81e",
+    "coworking": "d1b37d70d9fdedb4f332a49c039c86f1f9a497e0f6d9198bae2dea536f2f4f85",
+    "festival": "fe03d3d1443e7ae5eae230255d86dde71a263b6a278ffd09c9ea3575c2d85559",
+    "harvest": "5a7ea83f410f7fbe688b9ebe4ebe7f9c93d5baabff57e0bdb49e27995e0040e4",
+    "laundromat": "565d5a4f2d22988ec40057bd9fb93f20e6ef08de66bc8a69f5c134f668b4ae85",
+    "translation": "66fdceff45fba2239ebfa36d06afb305ae50d91878d0ddd73db074fcfd8c286f"
+  },
+  "settings": {
+    "max_calls": 260,
+    "time_limit_s": 6000,
+    "bug_functions": 60,
+    "quality_windows": 30,
+    "window_lines": 160,
+    "max_fixes": 20,
+    "max_findings_checked": 60,
+    "fix_steps": 4,
+    "run_tests": true,
+    "finder_tokens": 512,
+    "architecture_tokens": 700,
+    "checker_tokens": 160,
+    "fixer_tokens": 1200,
+    "reviewer_tokens": 256,
+    "spec_functions": 8,
+    "spec_tokens": 700,
+    "spec_checks": 2,
+    "max_input_tokens": 6000,
+    "call_timeout_s": 240.0,
+    "seed": 42
+  },
+  "model": {
+    "model_id": "bartowski/Qwen2.5-Coder-14B-Instruct-GGUF",
+    "model_revision": "5b379ec4bf71bafecb5f9081ad28b19939128988",
+    "gguf_file": "Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf",
+    "gguf_sha256": "2946d28c9e1bb2bcae6d42e8678863a31775df6f740315c7d7e6d6b6411f5937",
+    "context_tokens": 8192
+  },
+  "frozen": false,
+  "freeze_problems": [],
+  "git": {
+    "commit": "",
+    "dirty": false
+  },
+  "python": "3.11.15",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "finished_at": "2026-12-12T22:16:35+00:00",
+  "model_arm": "14b",
+  "frozen_except_model": true,
+  "development": false
+}

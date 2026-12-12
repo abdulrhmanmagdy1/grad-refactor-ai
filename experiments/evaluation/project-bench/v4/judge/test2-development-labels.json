@@ -1,0 +1,866 @@
+{
+ "protocol": "project-bench-v3-development",
+ "judge": "claude-opus-5-5",
+ "labels": {
+  "022ca39829cf2c68": {
+   "same": false,
+   "reason": "Finding questions the lowercase comparison, not the deep nesting."
+  },
+  "05919997d85067c6": {
+   "same": true,
+   "reason": "Reports the same 5-level deep nesting in hide_reported."
+  },
+  "05b0ab4eed575f0f": {
+   "same": false,
+   "reason": "Finding is about the frost check, not the repeated 3.6 factor."
+  },
+  "06274153fe70e666": {
+   "same": false,
+   "reason": "Finding targets an author comparison, not the timedelta.seconds misuse."
+  },
+  "06c0d25268a2074f": {
+   "same": false,
+   "reason": "Finding is about prerequisite validation, not the shared mutable default list."
+  },
+  "06da8547fad1c929": {
+   "same": true,
+   "reason": "Names the same duplicated block in lock_thread and pin_thread."
+  },
+  "089cd902e47e383e": {
+   "same": false,
+   "reason": "A mypy type error, not the overlong function with duplicated formatting."
+  },
+  "09f696e872715936": {
+   "same": false,
+   "reason": "Finding claims a wrong variable name, not the deep nesting."
+  },
+  "0f428725c9f0ec7c": {
+   "same": true,
+   "reason": "Flags non-cryptographic random used for ticket codes."
+  },
+  "0f4c3525a35c586d": {
+   "same": false,
+   "reason": "Finding claims swapped operands, not and-instead-of-or."
+  },
+  "0f6621daddf55a5d": {
+   "same": false,
+   "reason": "A mypy type error, not the overlong function with duplicated formatting."
+  },
+  "1190332e1e966dec": {
+   "same": false,
+   "reason": "Finding claims a swapped division, not the duplicated CSV steps."
+  },
+  "11bf9daec515f18f": {
+   "same": true,
+   "reason": "Reports the same 6-level nesting in ingest_batch."
+  },
+  "14022bf6b2b3d0f5": {
+   "same": false,
+   "reason": "About too many responsibilities, not the duplicated overtime rule."
+  },
+  "172d3398bc1c9205": {
+   "same": true,
+   "reason": "Names the unchecked station_id path traversal."
+  },
+  "178da862c0c8b16e": {
+   "same": false,
+   "reason": "Finding is about worked==0, not the swapped prorate arguments."
+  },
+  "1d04c732cb4d9043": {
+   "same": true,
+   "reason": "Names the excluded upper bound and the inclusive fix."
+  },
+  "1e4c29016ef7f3a2": {
+   "same": false,
+   "reason": "Finding claims a wrong variable, not the deep nesting."
+  },
+  "1ed5edca554d6d28": {
+   "same": true,
+   "reason": "Flags SQL built by string formatting in the search query."
+  },
+  "1f0f70d6febe7ff7": {
+   "same": false,
+   "reason": "Finding restates the formula, not the unused duplicate helper."
+  },
+  "1f20b57653406520": {
+   "same": false,
+   "reason": "Claims an inverted condition, not the unreset run counter."
+  },
+  "22ae9981ac514bb1": {
+   "same": false,
+   "reason": "Finding claims an inverted test, not the deep nesting."
+  },
+  "24a48d1a5a0c3668": {
+   "same": true,
+   "reason": "Points at the nested if statements that form the deep nesting."
+  },
+  "24daeadc2fe4d3f1": {
+   "same": false,
+   "reason": "A mypy type error, not the overlong function with duplicated formatting."
+  },
+  "265c2d93cd765fa0": {
+   "same": false,
+   "reason": "Finding claims a reversed date check, not the overlong function with duplicated formatting."
+  },
+  "27c92d08f6e62e6c": {
+   "same": false,
+   "reason": "Finding claims expiry is not enforced, not the max_uses off-by-one."
+  },
+  "28b5550c2e6ed995": {
+   "same": false,
+   "reason": "About overtime pay rate, not the duplicated overtime rule."
+  },
+  "29b1621537235b12": {
+   "same": false,
+   "reason": "Finding is about the night count in the room line, not VAT computed on the room charge only."
+  },
+  "2a2272f7093879fc": {
+   "same": false,
+   "reason": "Finding is about a magic 40 in timesheets, not the report re-implementing the overtime rule."
+  },
+  "2af57307d2c48995": {
+   "same": false,
+   "reason": "Finding is about the subtraction in summary.py, not the duplicated totals."
+  },
+  "2b224bf0bdad236c": {
+   "same": false,
+   "reason": "About the return value, not the off-by-one usage check."
+  },
+  "2c410da6db798b88": {
+   "same": false,
+   "reason": "About the distance condition, not the slice including the first fill-up."
+  },
+  "303c523146369a20": {
+   "same": false,
+   "reason": "Finding is about the role comparison, not the duplicated checks."
+  },
+  "31bbd63304c5babd": {
+   "same": false,
+   "reason": "About a permission condition, not duplicated lock/pin code."
+  },
+  "33684cb61518daab": {
+   "same": false,
+   "reason": "Finding is about the return placement, not the reversed rollover subtraction."
+  },
+  "33f14c3b5dca0b0b": {
+   "same": false,
+   "reason": "About folder writability, not path traversal via station id."
+  },
+  "3506e0c44a15719c": {
+   "same": false,
+   "reason": "Finding claims a wrong operator, not the duplicated CSV export steps."
+  },
+  "37215d5358399d43": {
+   "same": false,
+   "reason": "Too many arguments is a different issue than the long multi-job function."
+  },
+  "379dbf9ae2647066": {
+   "same": false,
+   "reason": "Finding is about sort order, not the re-implemented category totals."
+  },
+  "3808de14ad821157": {
+   "same": true,
+   "reason": "Flags the mutable default list in FuelLog."
+  },
+  "388c2ffbe4ebe727": {
+   "same": false,
+   "reason": "About re-locking a locked thread, not duplication."
+  },
+  "397f6961d2c98e15": {
+   "same": true,
+   "reason": "Flags the shared mutable default prerequisites list."
+  },
+  "3db820762e7a75a9": {
+   "same": false,
+   "reason": "Generic coupling claim; does not name the storage-to-presentation import."
+  },
+  "3f2f3501c6a9e09d": {
+   "same": false,
+   "reason": "Finding claims the role test is inverted, not the missing course check."
+  },
+  "4073e7f97812e5bb": {
+   "same": true,
+   "reason": "Both report that _average_rate is an unused private helper."
+  },
+  "4092f884d076428c": {
+   "same": true,
+   "reason": "Names the ValueError when day_of_month exceeds the month length."
+  },
+  "41da2d54acd8b977": {
+   "same": false,
+   "reason": "Finding claims an operand swap, not the repeated 3.6 constant."
+  },
+  "47062c835f704baf": {
+   "same": true,
+   "reason": "Reports the purchase-refunds import cycle."
+  },
+  "503a6cf4a025eea5": {
+   "same": false,
+   "reason": "Finding claims a reversed comparison, not the license rule duplicating Driver.can_drive."
+  },
+  "5088381210762673": {
+   "same": false,
+   "reason": "Finding proposes a pay multiplier, not the duplicated overtime rule."
+  },
+  "50db98d0f024b674": {
+   "same": false,
+   "reason": "Finding claims a wrong condition direction, not the run counter that is never reset."
+  },
+  "51e8ab7731c5ce31": {
+   "same": false,
+   "reason": "Finding is a wrong list-mutation claim, not the invalid day-of-month date."
+  },
+  "52c0768f43cdd31f": {
+   "same": true,
+   "reason": "Reports deep nesting in cancel_event."
+  },
+  "551e079c31a66690": {
+   "same": false,
+   "reason": "Blames partial fill-ups and relies on a wrong test, not the first fill-up liters."
+  },
+  "578d384da3023c30": {
+   "same": true,
+   "reason": "Points at nested ifs forming the deep nesting in hide_reported."
+  },
+  "57cf858ea7f34b80": {
+   "same": false,
+   "reason": "About append order, not pop() taking the newest waitlister."
+  },
+  "598bcd26522592af": {
+   "same": false,
+   "reason": "Performance concern, not the deep nesting."
+  },
+  "5cf79ecfa293ee56": {
+   "same": true,
+   "reason": "Reports the same 6-level nesting in occupancy_by_type."
+  },
+  "5d0c0dfb6f4316e8": {
+   "same": false,
+   "reason": "Finding is about reservations importing invoice, not the reservations-cancellation cycle."
+  },
+  "5e3b59b9deb802dd": {
+   "same": false,
+   "reason": "Finding is about the ingest return value, not the deep nesting."
+  },
+  "5f1f30cd90695c83": {
+   "same": true,
+   "reason": "Says the code does not check the actor teaches the course."
+  },
+  "5f2c8965cb4b33e2": {
+   "same": false,
+   "reason": "Finding is about the empty-prerequisites branch, not any() instead of all()."
+  },
+  "61c5ca72a99dd82c": {
+   "same": true,
+   "reason": "Flags the shared mutable default rejected list."
+  },
+  "61e93e979cad1166": {
+   "same": true,
+   "reason": "Identifies any() where all() is required."
+  },
+  "62181f3ff46e348d": {
+   "same": false,
+   "reason": "Finding claims swapped operands in summary.py, not the duplicated totals."
+  },
+  "65eb46f95ce7e920": {
+   "same": false,
+   "reason": "Finding is about missing-field handling in ingest, not the deep nesting."
+  },
+  "663169975abb3b35": {
+   "same": true,
+   "reason": "Reports the aggregate-alerts import cycle."
+  },
+  "6781da18d0390dc6": {
+   "same": true,
+   "reason": "Says the slice wrongly includes the first full-tank fill-up."
+  },
+  "6a5ff65b8044b491": {
+   "same": false,
+   "reason": "Finding is vague about the liter range and does not identify counting the first fill-up."
+  },
+  "6cf73bbd1bd282ab": {
+   "same": false,
+   "reason": "Finding is about a magic 1.5 in timesheets, not the duplicated overtime rule in the report."
+  },
+  "6ddd88a406e87ebd": {
+   "same": false,
+   "reason": "Finding is about pin_thread ban handling, not the duplicated checks."
+  },
+  "70813afc3240cea8": {
+   "same": false,
+   "reason": "Finding is about the return value, not the duplicated CSV export steps."
+  },
+  "724c10a4447335e5": {
+   "same": false,
+   "reason": "Finding claims a wrong comparison direction, not the duplicated permission and audit code."
+  },
+  "7251558298d6a6f1": {
+   "same": false,
+   "reason": "Finding is about station_id mismatch behavior, not the deep nesting."
+  },
+  "734766847fac8855": {
+   "same": true,
+   "reason": "Flags SQL injection in the department query."
+  },
+  "74c988f8d916b312": {
+   "same": true,
+   "reason": "Flags the shared mutable default special_requests list."
+  },
+  "790297b9266f1b0b": {
+   "same": true,
+   "reason": "Flags build_transcript as too complex and suggests extracting helpers."
+  },
+  "7a25dcf37badb801": {
+   "same": false,
+   "reason": "About a rounding discrepancy, not the long function."
+  },
+  "7acebda605867450": {
+   "same": false,
+   "reason": "Finding is a spurious existence-check claim, not the deep nesting."
+  },
+  "7fd696c1a934a04e": {
+   "same": true,
+   "reason": "Identifies .seconds ignoring whole days."
+  },
+  "80255dc566c9b315": {
+   "same": true,
+   "reason": "Names the same duplicated block between render_text and _payslip_block."
+  },
+  "8424b97819f60b89": {
+   "same": false,
+   "reason": "About function complexity, not the layering import."
+  },
+  "848b83172e76f518": {
+   "same": false,
+   "reason": "Generic coupling; does not name the cycle."
+  },
+  "8540946a009d9ea7": {
+   "same": true,
+   "reason": "Flags build_transcript as a long function."
+  },
+  "8575d68f956fb11d": {
+   "same": false,
+   "reason": "Finding is about the pinned attribute, not the duplicated checks."
+  },
+  "86c8841ca66e935f": {
+   "same": true,
+   "reason": "Names day_of_month being invalid for some months like Feb 30."
+  },
+  "87580f6f16ca42f7": {
+   "same": false,
+   "reason": "Finding claims a swapped sign, not the duplicated rendering."
+  },
+  "8ae67d05d22c3485": {
+   "same": true,
+   "reason": "Notes the actor is not checked as the course's instructor."
+  },
+  "8ddca023b2f392a0": {
+   "same": false,
+   "reason": "Finding claims a wrong attribute name in payslips, not the copied rendering code."
+  },
+  "8f7306efab460505": {
+   "same": false,
+   "reason": "Finding claims a reversed comparison, not the hardcoded pass mark duplicating quizzes."
+  },
+  "8f89a56c6d2c8221": {
+   "same": false,
+   "reason": "Vague coupling claim on another file, not the specific cycle."
+  },
+  "8faccb193f9ff71e": {
+   "same": false,
+   "reason": "Vague special-character concern; does not identify path traversal."
+  },
+  "93e3e0947ea98f94": {
+   "same": false,
+   "reason": "Finding is about the expiry check, not the max_uses off-by-one."
+  },
+  "970a8fe3121643c9": {
+   "same": false,
+   "reason": "About a permission condition, not duplicated code."
+  },
+  "989b9200849e8162": {
+   "same": false,
+   "reason": "Finding flips the start comparison, not the permanent ban never being active."
+  },
+  "98afbbdb53df852f": {
+   "same": false,
+   "reason": "About fleet.models responsibilities, not the duplicated license rule."
+  },
+  "9972def2c72c132f": {
+   "same": true,
+   "reason": "Points at the nested ifs forming the deep nesting."
+  },
+  "9a0f55abb2059d2b": {
+   "same": false,
+   "reason": "Finding is about an empty line string, not the overlong function."
+  },
+  "9e9ad15fbb799e7d": {
+   "same": false,
+   "reason": "Finding is about rounding precision, not the repeated 3.6 conversion factor."
+  },
+  "9fb39e764f8942ae": {
+   "same": false,
+   "reason": "List comprehension lint, not the long function."
+  },
+  "a14d95bb67f3f2df": {
+   "same": false,
+   "reason": "Finding is about worked==0, not the swapped prorate arguments."
+  },
+  "a5b16d80789b5161": {
+   "same": false,
+   "reason": "A mypy type error, not the overlong function with duplicated formatting."
+  },
+  "a653afd424b97e89": {
+   "same": true,
+   "reason": "Flags render_monthly_report as too complex, suggests helpers."
+  },
+  "aad08958511d718d": {
+   "same": false,
+   "reason": "Claims a sign bug in summary.py, not the duplicated totals."
+  },
+  "ad26d123948be584": {
+   "same": false,
+   "reason": "Generic layering claim, not the specific import."
+  },
+  "ae9a248a563f1d31": {
+   "same": false,
+   "reason": "Finding is a mypy type error, not the long duplicated function."
+  },
+  "af11b35a3ee04218": {
+   "same": false,
+   "reason": "About an enrolled check, not the long function."
+  },
+  "afc59b10de3ec77c": {
+   "same": false,
+   "reason": "Finding is about a role comparison, not the duplicated lock/pin checks."
+  },
+  "b1707bedc423c847": {
+   "same": true,
+   "reason": "Reports the posts-text import cycle."
+  },
+  "b182e54cdcb3fbc1": {
+   "same": true,
+   "reason": "Flags cost_report as a long function."
+  },
+  "b2cd0c59ee2d2e05": {
+   "same": false,
+   "reason": "Finding is a bogus magic-number note, not the deep nesting."
+  },
+  "b4edab437730d1f0": {
+   "same": true,
+   "reason": "Both describe the unescaped display_name causing HTML injection."
+  },
+  "b7454a8d0cd4952f": {
+   "same": false,
+   "reason": "Finding claims an inverted test, not the overlong function."
+  },
+  "b7c05ccec79bd31e": {
+   "same": false,
+   "reason": "Finding is about single responsibility, not the storage-to-presentation import."
+  },
+  "b94b0a1fda4fe19d": {
+   "same": false,
+   "reason": "About the author check logic, not nesting."
+  },
+  "b9b4e856d34d1f91": {
+   "same": false,
+   "reason": "About frost readings docs, not the repeated 3.6 factor."
+  },
+  "b9f9c0597953197f": {
+   "same": false,
+   "reason": "Finding points at the distance line and does not identify counting the first fill-up liters."
+  },
+  "ba797713d1795e80": {
+   "same": false,
+   "reason": "Finding is about shared dependence on models, not the purchase-refunds import cycle."
+  },
+  "bb2a675afa155d6e": {
+   "same": false,
+   "reason": "Finding claims a meaningless operand swap, not int() truncation."
+  },
+  "bbdcf027a9d93378": {
+   "same": false,
+   "reason": "Finding claims a reversed comparison, not the duplicated overtime rule."
+  },
+  "bde8202aa0b2baca": {
+   "same": false,
+   "reason": "Finding claims an inverted department test, not the missing reset of the running sums."
+  },
+  "be4f23cb0310bda1": {
+   "same": false,
+   "reason": "Wrongly claims inverted condition, not the duplicated pass mark."
+  },
+  "c01c7b964564fa3c": {
+   "same": false,
+   "reason": "About booking fee calculation, not nesting."
+  },
+  "c03ac861f4c4941b": {
+   "same": false,
+   "reason": "Finding is about a return value, not the deep nesting."
+  },
+  "c225fa38c304978a": {
+   "same": false,
+   "reason": "Finding is about mixed concerns in purchase, not the purchase-refunds import cycle."
+  },
+  "c2383cf0bdf5a17e": {
+   "same": false,
+   "reason": "Finding proposes flipping the comparison, which does not identify the half-open boundary (should be strict <) problem."
+  },
+  "c40fff7725689ef4": {
+   "same": false,
+   "reason": "Finding points at the membership check in drop, not pop() taking the newest waiter."
+  },
+  "c5c6711d1da71280": {
+   "same": false,
+   "reason": "About re-pinning, not duplicated code."
+  },
+  "c606857e6aad3942": {
+   "same": false,
+   "reason": "Finding wrongly says quantize rounds half up, the opposite of the defect."
+  },
+  "c66fe37de629b538": {
+   "same": true,
+   "reason": "Names _percent_of_lessons as never called."
+  },
+  "c6b8c49236ef1621": {
+   "same": false,
+   "reason": "Finding is about an empty-queue check, not pop() taking the newest instead of the oldest."
+  },
+  "c7034ded4bfd2458": {
+   "same": false,
+   "reason": "Finding is about increment order, not the run counter never being reset."
+  },
+  "c72aee6fc33059e5": {
+   "same": false,
+   "reason": "Generic layering on another module, not the cycle."
+  },
+  "c848af48fe04e369": {
+   "same": false,
+   "reason": "Finding is about the sum start value, not the overlong multi-section function."
+  },
+  "c9c37c437ae1f7d1": {
+   "same": false,
+   "reason": "Finding is about folder writability, not path traversal via station_id."
+  },
+  "cbd282b62b3f4b42": {
+   "same": false,
+   "reason": "Finding is about the hours condition, not the duplicated rendering."
+  },
+  "cc686dd43e84921a": {
+   "same": true,
+   "reason": "Names _right as never called."
+  },
+  "ceefeab6f94b9d83": {
+   "same": false,
+   "reason": "Finding is about division by zero, not that the helper is never called."
+  },
+  "cf386e6c7daf7755": {
+   "same": false,
+   "reason": "Finding claims swapped operands in quizzes, not the duplicated literal pass mark in certificates."
+  },
+  "cf8f6bab34f2da3a": {
+   "same": false,
+   "reason": "Finding is about coupling to models, not the storage layer importing the report module."
+  },
+  "d0c2666b288845c4": {
+   "same": true,
+   "reason": "Reports the cancellation-reservations import cycle."
+  },
+  "d3d7baa51187dafd": {
+   "same": false,
+   "reason": "Finding is about pin_thread ban handling, not the deep nesting in hide_reported."
+  },
+  "d56dd631a2f22e38": {
+   "same": false,
+   "reason": "Finding is about re-hiding posts, not the deep nesting."
+  },
+  "d76cf8d8eb92506d": {
+   "same": false,
+   "reason": "About complex functions, not the import cycle."
+  },
+  "d834cb0d5fadc91a": {
+   "same": false,
+   "reason": "Generic coupling; does not name the cycle."
+  },
+  "da28adad5b29f50a": {
+   "same": false,
+   "reason": "Separation of concerns claim, not the duplicated pass mark."
+  },
+  "dff9b8dd1e1ef9f2": {
+   "same": true,
+   "reason": "Identifies and used where or is required."
+  },
+  "e0fd0234410098a8": {
+   "same": false,
+   "reason": "Finding claims the percentage check is wrong, not the hardcoded pass mark duplicating quizzes."
+  },
+  "e1ccf0787e52e110": {
+   "same": false,
+   "reason": "About the sign of amounts, not dividing by transaction count."
+  },
+  "e216bf079a982235": {
+   "same": true,
+   "reason": "Flags the lambda late-binding of loop variable user."
+  },
+  "e32e65f2a905f6f3": {
+   "same": false,
+   "reason": "Finding only reports a failing test at another line without naming the and/or defect."
+  },
+  "e3e3ab2f1c06d12f": {
+   "same": true,
+   "reason": "Both describe path traversal from an unchecked name joined to the archive root."
+  },
+  "e425d8dfdf271326": {
+   "same": true,
+   "reason": "Both describe the two CSV exports sharing the same duplicated body."
+  },
+  "e4627338dc9dca0e": {
+   "same": true,
+   "reason": "Names the unchecked filename path traversal."
+  },
+  "e504da16511d2c1b": {
+   "same": false,
+   "reason": "Finding claims an off-by-one, not that the helper is never called."
+  },
+  "e510012eef4b62c8": {
+   "same": false,
+   "reason": "A mypy type error, not the overlong function with duplicated formatting."
+  },
+  "e5d24a64da847988": {
+   "same": false,
+   "reason": "Finding is about attribute access order, not the reversed subtraction."
+  },
+  "e63694bb9761d4c5": {
+   "same": false,
+   "reason": "Finding questions a condition in pin_thread, not the duplicated checks."
+  },
+  "eafa06668117bf2d": {
+   "same": false,
+   "reason": "Finding claims an inverted month test, not the duplicated totals logic."
+  },
+  "eeb201b4d01a09cd": {
+   "same": false,
+   "reason": "Finding is about the max() id computation, not the shared mutable default list."
+  },
+  "efa7ac7e86cadf98": {
+   "same": false,
+   "reason": "About nesting in hide_reported, not lock/pin duplication."
+  },
+  "f03e9efc5d6c17c0": {
+   "same": false,
+   "reason": "Generic coupling on another module, not the cycle."
+  },
+  "f2567bbbe0b375c2": {
+   "same": true,
+   "reason": "Says VAT should cover room and extras subtotal."
+  },
+  "f295e8a34bbaedc3": {
+   "same": false,
+   "reason": "Finding claims an off-by-one, not the deep nesting."
+  },
+  "f2ef575d363da7bf": {
+   "same": false,
+   "reason": "Finding claims swapped operands, not the repeated 3.6 factor."
+  },
+  "f3083f220efb7bcc": {
+   "same": true,
+   "reason": "Names the reversed spent - available subtraction."
+  },
+  "f3cb411282c28eef": {
+   "same": true,
+   "reason": "Identifies > should be >= for max_uses."
+  },
+  "f3fd7ee50065dab7": {
+   "same": false,
+   "reason": "About _to_employee, not SQL injection."
+  },
+  "f42716a42d128355": {
+   "same": false,
+   "reason": "Finding is about the sign of the amount, not the re-implemented category totals."
+  },
+  "f727377e2af0ef62": {
+   "same": false,
+   "reason": "Finding is about the range check, not int() truncating instead of rounding."
+  },
+  "f7486d8335223dfd": {
+   "same": true,
+   "reason": "Flags render_monthly_report as a long function."
+  },
+  "f7e7932a2b71cd3a": {
+   "same": false,
+   "reason": "About rounding, not the long function."
+  },
+  "f97694a5296db2be": {
+   "same": false,
+   "reason": "About fleet.report coupling, not the duplicated license rule."
+  },
+  "fa26f14564f72966": {
+   "same": false,
+   "reason": "Finding claims a swapped division, not the unused helper."
+  },
+  "fed299ce1dea070f": {
+   "same": false,
+   "reason": "Finding asks for an empty-queue check, not FIFO order."
+  },
+  "fef6afd630126cc8": {
+   "same": true,
+   "reason": "Identifies averaging over transactions instead of calendar months."
+  },
+  "9b6dc1db7a63742c": {
+   "same": true,
+   "reason": "Names the inclusive check that ignores the guest leaving on check-out day."
+  },
+  "9c105b650658e7ed": {
+   "same": true,
+   "reason": "Names quantize defaulting to half-even instead of rounding half up."
+  },
+  "20ea07023b5eddc5": {
+   "same": false,
+   "reason": "About the capacity dict, not revenue using the undiscounted price."
+  },
+  "8115b2c84fc4af6c": {
+   "same": false,
+   "reason": "Vague shared-state claim, does not name the reservations/cancellation cycle."
+  },
+  "fb45bdd54178c105": {
+   "same": true,
+   "reason": "Shows the > check lets a code with times_used equal to max_uses be redeemed."
+  },
+  "8401eafb0c6c9690": {
+   "same": false,
+   "reason": "About negated pension sign, not the duplicated rendering."
+  },
+  "ef07f46b3be099d6": {
+   "same": false,
+   "reason": "About a redundant filter, not path traversal via station id."
+  },
+  "ce3c39ffab868088": {
+   "same": true,
+   "reason": "Names revenue adding base price instead of discounted price."
+  },
+  "842a67090a14da2a": {
+   "same": false,
+   "reason": "About division by zero, not an unused duplicated helper."
+  },
+  "3ca6aa611b04414e": {
+   "same": false,
+   "reason": "Claims missing return value; does not identify pop() taking the newest arrival."
+  },
+  "62df256c08dcbcf5": {
+   "same": false,
+   "reason": "Generic too-many-responsibilities, not storage importing presentation."
+  },
+  "f1c73f241f9f5983": {
+   "same": true,
+   "reason": "Names truncation instead of rounding to nearest cent."
+  },
+  "f56dd04d77d75198": {
+   "same": false,
+   "reason": "About a missing directory, not duplicated CSV export steps."
+  },
+  "b4b246f4dc5d1add": {
+   "same": true,
+   "reason": "Names the excluded upper bound that should be inclusive."
+  },
+  "1b53356bf2d07258": {
+   "same": false,
+   "reason": "Generic responsibilities claim, not the purchase/refunds cycle."
+  },
+  "9ff5fc4cf854bd57": {
+   "same": false,
+   "reason": "About a method name, not the long function with duplicated formatting."
+  },
+  "26919d0a9711263c": {
+   "same": false,
+   "reason": "About negated income tax sign, not the duplicated rendering."
+  },
+  "39ef592fd20a9158": {
+   "same": false,
+   "reason": "About a method name, not the long function with duplicated formatting."
+  },
+  "609f725ad78ff8b0": {
+   "same": false,
+   "reason": "Self-contradictory explanation that never identifies dividing by transaction count."
+  },
+  "28139b18f64941a1": {
+   "same": false,
+   "reason": "About income being excluded, not re-implemented category totals."
+  },
+  "05043d93b9909716": {
+   "same": true,
+   "reason": "Names that the until-not-None condition makes permanent bans inactive."
+  },
+  "af6f38af309b11ca": {
+   "same": false,
+   "reason": "About checksum failure handling, not duplicated export steps."
+  },
+  "6aa2cf79e1fc104d": {
+   "same": true,
+   "reason": "Names VAT computed on room charge only instead of the whole subtotal."
+  },
+  "c2875dde30473a5b": {
+   "same": false,
+   "reason": "About duplicated mention extraction, not the posts/text import cycle."
+  },
+  "675f444993b3ce86": {
+   "same": false,
+   "reason": "About reservations having many responsibilities, not the import cycle."
+  },
+  "5c60b71dcd3182fb": {
+   "same": false,
+   "reason": "About revenue formatting, not duplicated export steps."
+  },
+  "2c713dc86b942a5f": {
+   "same": false,
+   "reason": "About report and bank file in one module, not the duplicated overtime rule."
+  },
+  "b33b8a160622d3ee": {
+   "same": false,
+   "reason": "About input type checking, not truncation instead of rounding."
+  },
+  "f4ca0176f7228d7f": {
+   "same": false,
+   "reason": "About duplicated nightly rate logic, not the cancellation/reservations cycle."
+  },
+  "490f480212569b45": {
+   "same": false,
+   "reason": "About certificate/transcript overlap, not the hard-coded 70 pass mark."
+  },
+  "df28bb0095cabad5": {
+   "same": false,
+   "reason": "About general coupling, not the re-implemented overtime rule."
+  },
+  "454057b8c1e0389b": {
+   "same": false,
+   "reason": "About total formatting, not duplicated export steps."
+  },
+  "1bf6f26deb61d2ee": {
+   "same": false,
+   "reason": "Claims a wrong return value, not the deep nesting."
+  },
+  "631a7a222de1080f": {
+   "same": false,
+   "reason": "About negated health insurance sign, not the duplicated rendering."
+  },
+  "b6b272302fbc28da": {
+   "same": false,
+   "reason": "Questions the conversion in alerts, not the repeated 3.6 factor."
+  },
+  "0b04c154c9899a68": {
+   "same": true,
+   "reason": "Names the ledger (lower layer) importing the report module."
+  },
+  "e8be6ccf2b9435e1": {
+   "same": false,
+   "reason": "Wrong claim about quizzes percentage, not the duplicated literal 70 in certificates."
+  },
+  "874f3acd7e300cae": {
+   "same": true,
+   "reason": "Names the nested inner loop over all reservations per room that the problem says to replace."
+  },
+  "64de9f692e60bfc8": {
+   "same": true,
+   "reason": "Names the hard-coded 3.6 factor that should be a shared named constant."
+  }
+ }
+}

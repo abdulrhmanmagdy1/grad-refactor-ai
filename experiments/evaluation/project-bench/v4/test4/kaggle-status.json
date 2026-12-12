@@ -1,0 +1,67 @@
+{
+  "job": {
+    "kind": "bench",
+    "split": "test4",
+    "model": "14b",
+    "projects": [],
+    "bundle_sha256": "fe35f98c92ebacac99a13743a572696fd5ae6ff3369c356fbacefae65272e3a6",
+    "development": false
+  },
+  "started_at": "2026-12-12T18:54:49+00:00",
+  "steps": [
+    {
+      "step": "hardware",
+      "seconds": 0.1,
+      "ok": true
+    },
+    {
+      "step": "bundle",
+      "seconds": 111.9,
+      "ok": true
+    },
+    {
+      "step": "install",
+      "seconds": 28.7,
+      "ok": true
+    },
+    {
+      "step": "model",
+      "seconds": 99.8,
+      "ok": true
+    },
+    {
+      "step": "benchmark",
+      "seconds": 11865.0,
+      "ok": true
+    }
+  ],
+  "hardware": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "ram_total_kb": 32869296,
+    "nvidia_smi": "Tesla T4, 15360 MiB, 580.178.04, 7.5\nTesla T4, 15360 MiB, 580.178.04, 7.5"
+  },
+  "bundle": {
+    "bundle_sha256": "fe35f98c92ebacac99a13743a572696fd5ae6ff3369c356fbacefae65272e3a6",
+    "git_head": "685f4a1052b3dd3bf12bcd261ff0530b769ae60d",
+    "git_dirty": false
+  },
+  "cuda12_libs": [
+    "/tmp/grad/repo/.venv/lib/python3.11/site-packages/nvidia/cuda_runtime/lib",
+    "/tmp/grad/repo/.venv/lib/python3.11/site-packages/nvidia/cublas/lib"
+  ],
+  "llama": {
+    "llama_cpp": "0.3.4",
+    "gpu_offload": true
+  },
+  "model": {
+    "repo": "bartowski/Qwen2.5-Coder-14B-Instruct-GGUF",
+    "revision": "5b379ec4bf71bafecb5f9081ad28b19939128988",
+    "file": "Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf",
+    "sha256": "2946d28c9e1bb2bcae6d42e8678863a31775df6f740315c7d7e6d6b6411f5937",
+    "verified": true
+  },
+  "finished_at": "2026-12-12T22:16:35+00:00",
+  "ok": true
+}
