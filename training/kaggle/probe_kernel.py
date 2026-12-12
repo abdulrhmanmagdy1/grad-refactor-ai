@@ -1,14 +1,14 @@
 """Kaggle kernel: compare GGUF models on HumanEvalFix with the review's bug-finder prompt.
 
 lane.py replaces the JOB line and pushes this file as a private script kernel. On
-Kaggle it builds llama-cpp-python (JOB["llama"]) for the T4 from source when the job
-asks for it (newer architectures have no prebuilt CUDA wheel), downloads each model of
-the job at its pinned revision and checks its SHA-256, and asks every HumanEvalFix
-record (datasets/review_train/v1/external/humanevalfix.jsonl: 164 buggy and 164 correct
-functions, never trained on) with the review's own prompt, greedy, scoring the answer
-the way training/train_review.py does: a bug is found when a reported line is one of the
-record's accept_lines; a correct function should get no findings. For a model with a
-thinking mode the job can render the chat template with enable_thinking false.
+Kaggle it installs a pinned prebuilt llama-cpp-python CUDA wheel (JOB["wheel"]),
+downloads each model of the job at its pinned revision and checks its SHA-256, and
+asks every HumanEvalFix record (datasets/review_train/v1/external/humanevalfix.jsonl:
+164 buggy and 164 correct functions, never trained on) with the review's own prompt,
+greedy, scoring the answer the way training/train_review.py does: a bug is found when
+a reported line is one of the record's accept_lines; a correct function should get no
+findings. For a model with a thinking mode the job can render the chat template with
+enable_thinking false.
 Outputs: results-<model>.jsonl, summary.json, status.json, outputs-manifest.json.
 """
 
@@ -83,39 +83,58 @@ def bundle() -> None:
 
 
 def build_llama() -> dict:
-    env = dict(os.environ)
-    nvcc = next((p for p in ("/usr/local/cuda/bin/nvcc",) if Path(p).exists()), None)
-    if nvcc:
-        env["CUDACXX"] = nvcc
-        env["PATH"] = f"/usr/local/cuda/bin:{env['PATH']}"
-    env["CMAKE_ARGS"] = "-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=75"
-    env["FORCE_CMAKE"] = "1"
-    started = time.time()
+    """Install the pinned prebuilt CUDA 12.4 wheel and the CUDA 12 runtime it links to.
+
+    The official project publishes no CUDA wheel for versions that know the newest model
+    architectures, and building from source needs nvcc, which the image lacks. The wheel
+    (JamePeng/llama-cpp-python, a maintained fork) is pinned by URL and SHA-256 and only
+    runs in this Kaggle session.
+    """
+    import ctypes
+    import urllib.request
+
+    wheel = TMP / JOB["wheel"]["name"]
+    urllib.request.urlretrieve(JOB["wheel"]["url"], wheel)
+    digest = sha256_file(wheel)
+    if digest != JOB["wheel"]["sha256"]:
+        raise ValueError(f"wheel sha256 {digest} != {JOB['wheel']['sha256']}")
     process = subprocess.run(
         [
             sys.executable,
             "-m",
             "pip",
             "install",
-            "--no-cache-dir",
-            "--no-binary",
-            "llama-cpp-python",
-            f"llama-cpp-python=={JOB['llama']}",
+            "--quiet",
+            "--no-deps",
+            str(wheel),
+            "diskcache==5.6.3",
+            "nvidia-cuda-runtime-cu12==12.4.127",
+            "nvidia-cublas-cu12==12.4.5.8",
         ],
-        env=env,
         capture_output=True,
         text=True,
     )
-    (WORK / "llama-build.log").write_text(process.stdout[-20000:] + process.stderr[-20000:])
+    (WORK / "llama-install.log").write_text(process.stdout[-20000:] + process.stderr[-20000:])
     if process.returncode != 0:
-        raise RuntimeError("building llama-cpp-python failed; see llama-build.log")
+        raise RuntimeError("installing the llama-cpp-python wheel failed")
+    import nvidia.cublas
+    import nvidia.cuda_runtime
+
+    # the loader reads LD_LIBRARY_PATH only at start, so load the CUDA 12 libraries first
+    for package, names in (
+        (nvidia.cuda_runtime, ("libcudart.so.12",)),
+        (nvidia.cublas, ("libcublasLt.so.12", "libcublas.so.12")),
+    ):
+        for name in names:
+            ctypes.CDLL(
+                str(Path(list(package.__path__)[0]) / "lib" / name), mode=ctypes.RTLD_GLOBAL
+            )
     import llama_cpp
 
     return {
         "version": llama_cpp.__version__,
         "gpu": bool(llama_cpp.llama_supports_gpu_offload()),
-        "nvcc": nvcc,
-        "build_s": round(time.time() - started),
+        "wheel_sha256": digest,
     }
 
 
@@ -220,7 +239,7 @@ def main() -> int:
     ok = True
     try:
         step("bundle", bundle)
-        if JOB.get("llama"):
+        if JOB.get("wheel"):
             STATUS["llama"] = step("build-llama", build_llama)
         STATUS["summary"] = {}
         for spec in JOB["models"]:
