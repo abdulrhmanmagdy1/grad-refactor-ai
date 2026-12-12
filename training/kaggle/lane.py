@@ -291,10 +291,12 @@ def push(args) -> str:
 
 def push_bench(args, state: dict) -> str:
     """The project benchmark with a larger model (training/kaggle/bench_kernel.py)."""
-    if args.bench_split in ("test", "test2", "test3", "test4") and state.get("git_dirty", True):
+    if args.bench_split in ("test", "test2", "test3", "test4", "test5") and state.get(
+        "git_dirty", True
+    ):
         raise SystemExit("rebuild the bundle from a clean, committed tree for the test split")
-    if args.development and args.bench_split in ("test3", "test4"):
-        raise SystemExit("--development never runs on test3 or test4")
+    if args.development and args.bench_split == "test5":
+        raise SystemExit("--development never runs on test5")
     job = {
         "kind": "bench",
         "split": args.bench_split,

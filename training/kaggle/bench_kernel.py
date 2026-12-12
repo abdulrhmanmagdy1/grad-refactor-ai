@@ -303,7 +303,7 @@ def benchmark(config: Path) -> None:
     projects = [arg for name in JOB.get("projects", []) for arg in ("--project", name)]
     static = [python, "scripts/project_benchmark.py", "run", "--split", split]
     static += ["--arm", "static", "--out", str(OUT / f"{split}-static"), *projects]
-    if split in ("test", "test2", "test3", "test4"):
+    if split in ("test", "test2", "test3", "test4", "test5"):
         static += ["--model-config", str(config)]  # the static arm uses no model
         static += ["--allow-unfrozen"]  # only the model differs; recorded in run.json
     run([*as_user, *static], "bench-static", cwd=REPO, env=env)
@@ -341,6 +341,7 @@ def main() -> int:
             "test2",
             "test3",
             "test4",
+            "test5",
         ):
             raise ValueError(f"bad job: {JOB}")
         with Step("hardware"):

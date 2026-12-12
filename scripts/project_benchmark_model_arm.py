@@ -29,7 +29,7 @@ from refactor_ai.project import benchmark  # noqa: E402
 MODEL_PROBLEM = "model differs from the freeze record"
 # Splits whose results were already seen while the review was developed; the untouched
 # test splits (test3, test4) never run in development mode.
-DEVELOPMENT_SPLITS = ("dev", "test", "test2")
+DEVELOPMENT_SPLITS = ("dev", "test", "test2", "test3", "test4")
 
 
 def _freeze_machine_sha256(self) -> str:

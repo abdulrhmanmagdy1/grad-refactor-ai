@@ -40,9 +40,9 @@ from refactor_ai.project.workspace import IntakeError, Workspace, extract_projec
 # in the architecture map, and is measured on test3 again and on a fourth, new split.
 PROTOCOL_ID = "project-bench-v4"
 DATASET_ROOT = Path("datasets") / "project_bench" / "v1"
-SPLITS = ("dev", "test", "test2", "test3", "test4")
+SPLITS = ("dev", "test", "test2", "test3", "test4", "test5")
 # Splits that run only under a freeze record.
-FROZEN_SPLITS = ("test", "test2", "test3", "test4")
+FROZEN_SPLITS = ("test", "test2", "test3", "test4", "test5")
 MANIFEST = "manifest.json"
 HIDDEN_SOURCE = Path("hidden") / "test_hidden.py"
 # The hidden tests are copied to the project root under this name and run on their own,
