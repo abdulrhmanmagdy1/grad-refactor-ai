@@ -15,7 +15,7 @@ import sys
 import textwrap
 from pathlib import Path
 
-from refactor_ai.project import clones, deadcode, reimplemented, rules
+from refactor_ai.project import clones, cohesion, deadcode, magic, reimplemented, rules
 from refactor_ai.project.index import FunctionInfo, ProjectIndex
 from refactor_ai.project.models import Category, Finding, Severity
 from refactor_ai.project.workspace import Workspace
@@ -376,18 +376,22 @@ def clone_findings(workspace: Workspace, index: ProjectIndex) -> list[Finding]:
     return found
 
 
-def reimplemented_findings(workspace: Workspace, index: ProjectIndex) -> list[Finding]:
-    """Constants and short rules of one module written out again in another module."""
+def _source_modules(workspace: Workspace, index: ProjectIndex) -> list[reimplemented.Module]:
+    """The modules that parse, without the test files, as the cross-module detectors see them."""
     trees = module_trees(workspace, index)
-    modules = [
+    return [
         reimplemented.Module(
             file=info.file, name=info.name, tree=trees[info.file], imports=frozenset(info.imports)
         )
         for info in index.modules.values()
         if info.file in trees and not info.is_test
     ]
+
+
+def reimplemented_findings(workspace: Workspace, index: ProjectIndex) -> list[Finding]:
+    """Constants and short rules of one module written out again in another module."""
     found = []
-    for copy in reimplemented.find_copies(modules):
+    for copy in reimplemented.find_copies(_source_modules(workspace, index)):
         owner_module = copy.owner_module.rsplit(".", 1)[-1]
         module = copy.module.rsplit(".", 1)[-1]
         # A method is named by its class; a module-level name by its module.
@@ -445,6 +449,96 @@ def reimplemented_findings(workspace: Workspace, index: ProjectIndex) -> list[Fi
                 explanation=explanation,
                 evidence=evidence,
                 recommendation=recommendation,
+            )
+        )
+    return found
+
+
+MAX_NAMED_PLACES = 4  # functions named in the title of a repeated literal
+
+
+def repeated_literal_findings(workspace: Workspace, index: ProjectIndex) -> list[Finding]:
+    """Distinctive numbers written as bare literals in two or more functions."""
+    found = []
+    for repeated in magic.find_repeated(_source_modules(workspace, index)):
+        first = repeated.functions[0]  # a copy in a function body, not a default
+        literals = repeated.literals
+        if len(literals) == 1:
+            what = f"The number {literals[0]} is"
+        else:
+            what = f"The numbers {', '.join(literals[:-1])} and {literals[-1]} are"
+        functions = repeated.functions
+        named = ", ".join(
+            f"`{p.module.rsplit('.', 1)[-1]}.{p.symbol}`" for p in functions[:MAX_NAMED_PLACES]
+        )
+        if len(functions) > MAX_NAMED_PLACES:
+            named += f" and {len(functions) - MAX_NAMED_PLACES} more"
+        files = repeated.files
+        spread = f"{len(files)} modules" if len(files) > 1 else files[0]
+        places = "; ".join(f"{p.file}:{p.line} (`{p.symbol}`): `{p.text}`" for p in repeated.places)
+        found.append(
+            Finding(
+                id="",
+                category=Category.QUALITY,
+                severity=Severity.MEDIUM if len(files) > 1 else Severity.LOW,
+                source="static:index:repeated-literal",
+                file=first.file,
+                line_start=first.line,
+                line_end=first.end_line,
+                symbol=first.symbol,
+                title=f"{what} written out in {len(functions)} functions in {spread} instead of "
+                f"one named constant: {named}",
+                explanation=f"{what} repeated as a bare literal with the same use in "
+                f"{len(functions)} functions and no constant of the project names it: "
+                f"{places}. When the rule behind it changes, every copy has to be found and "
+                "changed, and a copy that is missed silently keeps the old value.",
+                evidence=f"{len(repeated.places)} literals of the same value in "
+                f"{len(functions)} functions of {len(files)} module(s); no constant has it",
+                recommendation="Define one named constant for the value, next to the code that "
+                "owns the rule, and use it in every place.",
+            )
+        )
+    return found
+
+
+def _job_text(job: cohesion.Job) -> str:
+    functions = ", ".join(f"`{name}`" for name in job.functions)
+    others = [name for name in job.names if name not in job.functions]
+    return functions + (f" (with {', '.join(others)})" if others else "")
+
+
+def unrelated_jobs_findings(workspace: Workspace, index: ProjectIndex) -> list[Finding]:
+    """Modules of unrelated function groups that other modules import one piece at a time."""
+    found = []
+    for bag in cohesion.find_grab_bags(_source_modules(workspace, index)):
+        jobs = bag.jobs
+        users = "; ".join(f"{user} uses {', '.join(names)}" for user, names in bag.users)
+        moves = []
+        for job in jobs:
+            takers = [user for user, names in bag.users if set(names) & set(job.names)]
+            target = takers[0] if len(takers) == 1 else "a module of its own"
+            moves.append(f"`{job.functions[0]}` to {target}")
+        found.append(
+            Finding(
+                id="",
+                category=Category.ARCHITECTURE,
+                severity=Severity.MEDIUM,
+                source="static:index:unrelated-jobs",
+                file=bag.file,
+                symbol=bag.module,
+                title=f"`{bag.module}` is a grab bag of {len(jobs)} unrelated jobs that "
+                "different modules import separately: "
+                + ", ".join(f"`{job.functions[0]}`" for job in jobs),
+                explanation=f"{bag.file} holds {len(jobs)} groups of functions that share no "
+                "calls, constants or project types with each other: "
+                + "; ".join(_job_text(job) for job in jobs)
+                + f". Each importing module takes its own piece: {users}. A module of "
+                "unrelated jobs grows with every new helper, ties its importers to changes "
+                "they do not need, and keeps each rule away from the code it belongs to.",
+                evidence=f"{len(jobs)} unconnected groups of functions; "
+                f"{len(bag.users)} importing modules, none using half of them",
+                recommendation="Move each job next to the code that uses it or into a module "
+                "named for it: " + ", ".join(moves) + ".",
             )
         )
     return found
@@ -580,14 +674,24 @@ def add_function_metrics(add, function: FunctionInfo) -> None:
             **common,
         )
     if function.nesting >= DEEP_NESTING:
+        chain = " > ".join(f"{keyword} (line {line})" for keyword, line in function.nesting_chain)
         add(
             category=Category.QUALITY,
             severity=Severity.MEDIUM,
             source="static:index:deep-nesting",
-            title="Deeply nested control flow",
-            explanation=f"{function.qualname} nests control blocks {function.nesting} levels deep.",
-            evidence=f"nesting depth {function.nesting}",
-            recommendation="Return early (guard clauses) or extract the inner blocks.",
+            title=f"`{function.qualname}` in {function.file} nests control flow "
+            f"{function.nesting} levels deep",
+            explanation=f"The innermost statements of `{function.qualname}` sit inside "
+            f"{function.nesting} nested control blocks: {chain}. Each level adds a condition "
+            "the reader has to keep in mind"
+            + (
+                ", and an else branch ends far from its test."
+                if any(keyword == "else" for keyword, _ in function.nesting_chain)
+                else "."
+            ),
+            evidence=f"nesting depth {function.nesting}: {chain}",
+            recommendation="Return or continue early (guard clauses) and move the inner "
+            "blocks into a helper function.",
             **common,
         )
     if function.parameters > MANY_PARAMETERS:
@@ -627,7 +731,7 @@ def task_findings(workspace: Workspace, index: ProjectIndex) -> list[Finding]:
         check = guard_clauses.check_input(source)
         if not check.supported:
             continue
-        before = function.nesting
+        before = guard_clauses.code_nesting_depth(source)
         after = guard_clauses.code_nesting_depth(guard_clauses.to_guard_clauses(source) or "")
         found.append(
             Finding(
@@ -670,6 +774,8 @@ def scan(workspace: Workspace, index: ProjectIndex) -> tuple[list[Finding], list
         *unused_findings(workspace, index),
         *clone_findings(workspace, index),
         *reimplemented_findings(workspace, index),
+        *repeated_literal_findings(workspace, index),
+        *unrelated_jobs_findings(workspace, index),
         *task_findings(workspace, index),
     ]
     return findings, warnings

@@ -17,7 +17,6 @@ from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 
 from refactor_ai.project.workspace import Workspace
-from refactor_ai.tasks import guard_clauses
 
 _DECISIONS = (
     ast.If,
@@ -47,6 +46,9 @@ class FunctionInfo:
     is_method: bool
     is_test: bool
     body_hash: str
+    # The control blocks around the most deeply nested statement, outermost first:
+    # (keyword, line), for example (("for", 12), ("if", 14), ("else", 17)).
+    nesting_chain: tuple[tuple[str, int], ...] = ()
 
     @property
     def lines(self) -> int:
@@ -155,6 +157,62 @@ def complexity(node: ast.AST) -> int:
     return score
 
 
+def _is_elif(node: ast.If) -> bool:
+    """An `elif`: the else branch is one `if` written at the same indentation."""
+    orelse = node.orelse
+    return (
+        len(orelse) == 1
+        and isinstance(orelse[0], ast.If)
+        and orelse[0].col_offset == node.col_offset
+    )
+
+
+def _nested_blocks(statement: ast.stmt) -> list[tuple[list[ast.stmt], tuple[str, int] | None]]:
+    """The blocks of a statement, each with the level it opens (None: the same level)."""
+    if isinstance(statement, ast.If):
+        blocks = [(statement.body, ("if", statement.lineno))]
+        if _is_elif(statement):
+            blocks.append((statement.orelse, None))  # the elif is the if's sibling
+        elif statement.orelse:
+            blocks.append((statement.orelse, ("else", statement.orelse[0].lineno)))
+        return blocks
+    if isinstance(statement, (ast.For, ast.AsyncFor, ast.While)):
+        keyword = "while" if isinstance(statement, ast.While) else "for"
+        blocks = [(statement.body, (keyword, statement.lineno))]
+        if statement.orelse:
+            blocks.append((statement.orelse, ("else", statement.orelse[0].lineno)))
+        return blocks
+    if isinstance(statement, (ast.Try, ast.TryStar)):
+        blocks = [(statement.body, None), (statement.orelse, None), (statement.finalbody, None)]
+        return blocks + [(h.body, ("except", h.lineno)) for h in statement.handlers]
+    if isinstance(statement, (ast.With, ast.AsyncWith)):
+        return [(statement.body, None)]
+    if isinstance(statement, ast.Match):
+        return [(case.body, ("case", case.pattern.lineno)) for case in statement.cases]
+    return []
+
+
+def nesting_chain(node: ast.FunctionDef | ast.AsyncFunctionDef) -> tuple[tuple[str, int], ...]:
+    """The chain of control blocks around the most deeply nested statement of a function.
+
+    `if`, `elif`/`else` (at the level of their `if`), `for`, `while`, a loop's `else`, an
+    `except` handler and a `match` case each open a level. The body of a `try` and of a
+    `with` do not: they scope an error handler or a resource and add no decision (as in
+    cognitive complexity). Nested functions and classes are measured on their own.
+    """
+
+    def deepest(body: list[ast.stmt], chain: tuple) -> tuple:
+        best = chain
+        for statement in body:
+            for block, level in _nested_blocks(statement):
+                found = deepest(block, chain + (level,) if level else chain)
+                if len(found) > len(best):
+                    best = found
+        return best
+
+    return deepest(node.body, ())
+
+
 def _body_hash(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str:
     """Hash of the function's syntax tree without its name, docstring and positions."""
     body = list(node.body)
@@ -173,6 +231,7 @@ def _collect_functions(tree: ast.Module, file: str, module: str, test: bool) -> 
         for child in ast.iter_child_nodes(node):
             if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 qualname = f"{prefix}{child.name}"
+                chain = nesting_chain(child)
                 found.append(
                     FunctionInfo(
                         file=file,
@@ -182,13 +241,14 @@ def _collect_functions(tree: ast.Module, file: str, module: str, test: bool) -> 
                         line_start=min([child.lineno, *(d.lineno for d in child.decorator_list)]),
                         line_end=child.end_lineno or child.lineno,
                         complexity=complexity(child),
-                        nesting=guard_clauses.nesting_depth(child),
+                        nesting=len(chain),
                         parameters=len(child.args.posonlyargs)
                         + len(child.args.args)
                         + len(child.args.kwonlyargs),
                         is_method=in_class,
                         is_test=test or child.name.startswith("test_"),
                         body_hash=_body_hash(child),
+                        nesting_chain=chain,
                     )
                 )
                 visit(child, f"{qualname}.<locals>.", False)
