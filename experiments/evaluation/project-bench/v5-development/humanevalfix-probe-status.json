@@ -1,0 +1,133 @@
+{
+  "job": {
+    "kind": "probe",
+    "bundle_sha256": "fe35f98c92ebacac99a13743a572696fd5ae6ff3369c356fbacefae65272e3a6",
+    "wheel": {
+      "name": "llama_cpp_python-0.4.10+cu124-cp313-cp313-linux_x86_64.whl",
+      "url": "https://github.com/JamePeng/llama-cpp-python/releases/download/v0.4.10-cu124-linux-20261205/llama_cpp_python-0.4.10%2Bcu124-cp313-cp313-linux_x86_64.whl",
+      "sha256": "21ee7e484ccf328f554bd5ad92bee68becca91299871c99c0e9175ad33578b64"
+    },
+    "models": [
+      {
+        "name": "qwen3.6-35b-a3b",
+        "repo": "ggml-org/Qwen3.6-35B-A3B-GGUF",
+        "revision": "52f9f9b8052fb9c8b69bba4a95eda0f319ac3d2a",
+        "file": "Qwen3.6-35B-A3B-Q4_K_M.gguf",
+        "sha256": "f4ffe03c9139e6a905a5d346f77d9fabdd179367c3280dfd005d1e75ca5ed8c8",
+        "no_thinking": true,
+        "max_tokens": 512
+      },
+      {
+        "name": "qwen2.5-coder-14b",
+        "repo": "bartowski/Qwen2.5-Coder-14B-Instruct-GGUF",
+        "revision": "5b379ec4bf71bafecb5f9081ad28b19939128988",
+        "file": "Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf",
+        "sha256": "2946d28c9e1bb2bcae6d42e8678863a31775df6f740315c7d7e6d6b6411f5937",
+        "max_tokens": 512
+      }
+    ]
+  },
+  "started_at": "2026-12-13T00:12:29+00:00",
+  "steps": [
+    {
+      "step": "bundle",
+      "ok": true,
+      "seconds": 64
+    },
+    {
+      "step": "build-llama",
+      "ok": true,
+      "seconds": 26
+    },
+    {
+      "step": "download-qwen3.6-35b-a3b",
+      "ok": true,
+      "seconds": 282
+    },
+    {
+      "step": "eval-qwen3.6-35b-a3b",
+      "ok": true,
+      "seconds": 1406
+    },
+    {
+      "step": "download-qwen2.5-coder-14b",
+      "ok": true,
+      "seconds": 86
+    },
+    {
+      "step": "eval-qwen2.5-coder-14b",
+      "ok": true,
+      "seconds": 2319
+    }
+  ],
+  "llama": {
+    "version": "0.4.10+cu124",
+    "wheel_sha256": "21ee7e484ccf328f554bd5ad92bee68becca91299871c99c0e9175ad33578b64",
+    "libs": [
+      "libggml-base.so",
+      "libggml-base.so.1",
+      "libggml-base.so.1.2.0",
+      "libggml-cpu-alderlake.so",
+      "libggml-cpu-cannonlake.so",
+      "libggml-cpu-cascadelake.so",
+      "libggml-cpu-cooperlake.so",
+      "libggml-cpu-haswell.so",
+      "libggml-cpu-icelake.so",
+      "libggml-cpu-ivybridge.so",
+      "libggml-cpu-piledriver.so",
+      "libggml-cpu-sandybridge.so",
+      "libggml-cpu-sapphirerapids.so",
+      "libggml-cpu-skylakex.so",
+      "libggml-cpu-sse42.so",
+      "libggml-cpu-x64.so",
+      "libggml-cpu-zen4.so",
+      "libggml-cuda.so",
+      "libggml-rpc.so",
+      "libggml.so",
+      "libggml.so.1",
+      "libggml.so.1.2.0",
+      "libllama-common.so",
+      "libllama-common.so.1",
+      "libllama-common.so.1.1.1",
+      "libllama.so",
+      "libllama.so.1",
+      "libllama.so.1.1.1",
+      "libmtmd.so",
+      "libmtmd.so.SOVERSION"
+    ],
+    "load:libggml-cuda.so": "ok",
+    "called:ggml_backend_load_all_from_path": "ok",
+    "called:llama_backend_init": "ok",
+    "gpu": true,
+    "nvidia_smi": "GPU 0: Tesla T4 (UUID: GPU-8139edc3-4a26-b67e-f6bf-53c4267c1044)\nGPU 1: Tesla T4 (UUID: GPU-d9cfb038-176d-a0a4-332e-f60afc0259bf)"
+  },
+  "summary": {
+    "qwen3.6-35b-a3b": {
+      "bug": {
+        "n": 164,
+        "correct": 148
+      },
+      "clean": {
+        "n": 164,
+        "correct": 90
+      },
+      "seconds": 1321,
+      "tokens_per_s": 49.3,
+      "unparsed": 35
+    },
+    "qwen2.5-coder-14b": {
+      "bug": {
+        "n": 164,
+        "correct": 140
+      },
+      "clean": {
+        "n": 164,
+        "correct": 31
+      },
+      "seconds": 2317,
+      "tokens_per_s": 22.8,
+      "unparsed": 4
+    }
+  },
+  "ok": true
+}

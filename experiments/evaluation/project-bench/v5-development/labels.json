@@ -1,0 +1,1282 @@
+{
+ "protocol": "project-bench-v4",
+ "judge": "claude-opus-5-5",
+ "labels": {
+  "064de0dd1b5dd411": {
+   "same": false,
+   "reason": "Too-many-arguments is a different issue from the long multi-section function."
+  },
+  "08976d800d2b579f": {
+   "same": true,
+   "reason": "Names the inventory <-> receipts import cycle."
+  },
+  "09f27e146fa41617": {
+   "same": false,
+   "reason": "About a missing ticket_id field, not path traversal."
+  },
+  "0bb8b16cef9fbf24": {
+   "same": false,
+   "reason": "About visit logging, not insecure random tokens."
+  },
+  "0ce3b60ccbb5211f": {
+   "same": true,
+   "reason": "Flags non-cryptographic random for the token."
+  },
+  "0db9cbcfadcb7066": {
+   "same": false,
+   "reason": "About unhandled exceptions, not the overlong function."
+  },
+  "0e89e10e0cf20655": {
+   "same": false,
+   "reason": "About summary text discount line, not the duplicated 75.00 literal."
+  },
+  "104b3b37a2bf99b6": {
+   "same": false,
+   "reason": "Too many responsibilities, not the import cycle with receipts."
+  },
+  "142236cbca20f0b8": {
+   "same": true,
+   "reason": "Reports the 6-level deep nesting and suggests guard clauses."
+  },
+  "16ac5a3decc41d7f": {
+   "same": true,
+   "reason": "Identifies directory traversal from the unsanitized filename."
+  },
+  "1859ac149b66883f": {
+   "same": true,
+   "reason": "Flags the function as too large/complex and recommends extracting helpers."
+  },
+  "25ece5c306c35b0c": {
+   "same": false,
+   "reason": "Claims an off-by-one in rejections, not the nested multi-check loop."
+  },
+  "2a005f92528f02c0": {
+   "same": true,
+   "reason": "Explains batches are taken newest-first instead of first-expiring."
+  },
+  "336419fc17e69dee": {
+   "same": false,
+   "reason": "About inclusive subtotal comparison, not deep nesting."
+  },
+  "336ce603e1e2b98f": {
+   "same": true,
+   "reason": "Identifies int() truncation instead of rounding up."
+  },
+  "37aad6682b81bf6e": {
+   "same": true,
+   "reason": "Describes the nested if statements that make up the deep nesting."
+  },
+  "37b98da10fdb50eb": {
+   "same": false,
+   "reason": "About a generic exception, not the duplicated 30-day literal."
+  },
+  "385c34d848446ab7": {
+   "same": false,
+   "reason": "About a possible infinite loop, not the unreset tally."
+  },
+  "3a483c6cf393b8fd": {
+   "same": true,
+   "reason": "Flags the mutable list default argument."
+  },
+  "3fac92393285ba85": {
+   "same": true,
+   "reason": "Shows a distance of exactly 2 km goes to the wrong band (upper limit excluded)."
+  },
+  "4245528d04883c5f": {
+   "same": true,
+   "reason": "Flags non-cryptographic random for the tracking token."
+  },
+  "4a0b4f5b37b3c07c": {
+   "same": false,
+   "reason": "Incorrect claim about the availability message, not nesting."
+  },
+  "4d07b29524a159f8": {
+   "same": false,
+   "reason": "Too many responsibilities, not the duplicated eligibility rule."
+  },
+  "4fbf5093da293da9": {
+   "same": false,
+   "reason": "Too many responsibilities, not the contracts <-> invoice cycle."
+  },
+  "5502f3d2355b0cad": {
+   "same": true,
+   "reason": "Flags the shared mutable tags default."
+  },
+  "58e7d94446329a8b": {
+   "same": true,
+   "reason": "Flags non-cryptographic random for voting tokens."
+  },
+  "5bd78448a210548d": {
+   "same": false,
+   "reason": "About error message context, not deep nesting."
+  },
+  "661e467238465b97": {
+   "same": false,
+   "reason": "Vague high-coupling claim; does not name the memberships <-> billing cycle."
+  },
+  "6791c10b9aec5d7f": {
+   "same": true,
+   "reason": "Notes the missing duplicate-candidate check."
+  },
+  "67dd1001f17a9025": {
+   "same": false,
+   "reason": "About email case normalization, not the shared tags default."
+  },
+  "6ab0c653e823799f": {
+   "same": true,
+   "reason": "Notes pop() takes the last member instead of the first."
+  },
+  "6cf4361c548dfe3e": {
+   "same": false,
+   "reason": "Boundary claim on days, not duplication of Roll.is_eligible."
+  },
+  "6fd7a1dcd40eb12e": {
+   "same": false,
+   "reason": "About token cleanup, not insecure random."
+  },
+  "70a209e8f393d7a6": {
+   "same": true,
+   "reason": "Names the contracts <-> invoice import cycle."
+  },
+  "7668df81b52b7769": {
+   "same": false,
+   "reason": "Trivial truthiness remark, not the uncleared pending charges."
+  },
+  "773273d0532e5a54": {
+   "same": true,
+   "reason": "Reports the deep nesting and suggests guard clauses."
+  },
+  "7a010a45c9e1f81a": {
+   "same": true,
+   "reason": "Notes the previous agent's open_tickets is not decremented."
+  },
+  "7f8c852c44c8739e": {
+   "same": false,
+   "reason": "About dispensing coupling, not the inventory <-> receipts cycle."
+  },
+  "82086497d0ff4433": {
+   "same": true,
+   "reason": "Describes the nested if statements that make up the deep nesting."
+  },
+  "8621acd6618bbbf4": {
+   "same": true,
+   "reason": "Reports the 5-level deep nesting in suspicious_activity."
+  },
+  "89214859279cf3e7": {
+   "same": false,
+   "reason": "Vague high-coupling claim; does not identify the mutual dependency."
+  },
+  "8c807838c98e4062": {
+   "same": false,
+   "reason": "About the empty-candidates case, not the accumulating tally."
+  },
+  "8e79a08c01489f45": {
+   "same": false,
+   "reason": "Vague behavior remark, not the duplicated magic number."
+  },
+  "8ec52af0ef0a5149": {
+   "same": true,
+   "reason": "Flags the shared mutable extras default."
+  },
+  "8fdeb3853e8a921b": {
+   "same": false,
+   "reason": "Micro-optimization suggestion, not the overlong function."
+  },
+  "997676a67dc8c96b": {
+   "same": true,
+   "reason": "Notes dose_mg is compared instead of the daily total."
+  },
+  "9bb936cb68892fd1": {
+   "same": true,
+   "reason": "Shows past-midnight windows are not handled."
+  },
+  "aa5967d842bbdd98": {
+   "same": true,
+   "reason": "Identifies path traversal from the unchecked filename."
+  },
+  "aacfdfd3ce62b370": {
+   "same": false,
+   "reason": "About warnings not being documented, not the magic number."
+  },
+  "af4ff9aa05e69d4c": {
+   "same": false,
+   "reason": "Claims a merge bug, not the overlong function."
+  },
+  "b32d0cccc1131433": {
+   "same": false,
+   "reason": "Micro-optimization suggestion, not deep nesting."
+  },
+  "c2805639e829915e": {
+   "same": true,
+   "reason": "Names the couriers <-> estimates import cycle."
+  },
+  "c351084bbd26e6d5": {
+   "same": true,
+   "reason": "Flags the function as too complex and recommends extracting helpers."
+  },
+  "c486702372c6e8c5": {
+   "same": false,
+   "reason": "About division by zero, not duplicated proration logic."
+  },
+  "c66f045d28164cd4": {
+   "same": true,
+   "reason": "Says the comparison should be <= to include the upper limit."
+  },
+  "c6d6142c1a93542e": {
+   "same": false,
+   "reason": "About availability updates, not distance measured to the wrong location."
+  },
+  "ced951a9221802d8": {
+   "same": true,
+   "reason": "Flags the shared mutable history default."
+  },
+  "d2a195f7cc79f94d": {
+   "same": true,
+   "reason": "Notes pending charges are not cleared after close_month."
+  },
+  "ddff2f1993073b2c": {
+   "same": true,
+   "reason": "Flags the lambda's late-bound loop variable."
+  },
+  "dfd14d1a94d18a7b": {
+   "same": true,
+   "reason": "Names the billing <-> memberships import cycle."
+  },
+  "e01eb575936650b9": {
+   "same": false,
+   "reason": "Muddled point about where the extra goes; does not identify the shared default list."
+  },
+  "e80942ed459ac468": {
+   "same": true,
+   "reason": "Notes batches are sorted descending by expiry, against the documented rule."
+  },
+  "e9b90a4ea659d323": {
+   "same": false,
+   "reason": "About appending to booked, not LIFO pop."
+  },
+  "ec56af31b9f15c8a": {
+   "same": false,
+   "reason": "About staff_id access, not the missing pharmacist role check."
+  },
+  "f397956ce0dc6239": {
+   "same": true,
+   "reason": "Says the check should use the remaining amount, not the total paid."
+  },
+  "f499a26722550aa4": {
+   "same": true,
+   "reason": "Reports the 5-level deep nesting and suggests guard clauses."
+  },
+  "fc0277304815d55f": {
+   "same": false,
+   "reason": "Too many parameters, not the multi-section long function."
+  },
+  "fc459b679107d45c": {
+   "same": false,
+   "reason": "Spec-test failure about breach listing, not deep nesting."
+  },
+  "fcb13cfb274a39a5": {
+   "same": true,
+   "reason": "Notes only the active check is made, without verifying the staff member is a pharmacist."
+  },
+  "862ae73c9c6ed498": {
+   "same": false,
+   "reason": "Finding is about an undefined billable_hours name, not the duplicated labour-rate literal."
+  },
+  "5d604cfc4b11c368": {
+   "same": true,
+   "reason": "Names the literal 20 duplicating the staffing ratio so the modules drift."
+  },
+  "f0c74c3cc703a0d3": {
+   "same": true,
+   "reason": "Flags the nested if statements in reminders_due, the same nesting problem."
+  },
+  "b21c3d8cea99e514": {
+   "same": true,
+   "reason": "Reports _price_with_markup as never called."
+  },
+  "019f0a7c2cd2b6d0": {
+   "same": false,
+   "reason": "Finding is about self._passes type, not the predictable random module."
+  },
+  "2b9d49a386fa4b07": {
+   "same": true,
+   "reason": "Reports the unchecked name join in read as path traversal."
+  },
+  "43d1ca939b1b76e2": {
+   "same": true,
+   "reason": "Reports the same five-level nesting in ageing_report."
+  },
+  "51a526990157f57c": {
+   "same": false,
+   "reason": "Finding is about sorting/performance, not the deep nesting."
+  },
+  "d5db3ff07e870dcb": {
+   "same": false,
+   "reason": "Finding is about row tuple shape, not SQL injection via the f-string."
+  },
+  "a697da2ad411a41a": {
+   "same": false,
+   "reason": "Finding is about amount formatting in a failing test, not the duplicated report code."
+  },
+  "98a67c3d29d7c2b4": {
+   "same": true,
+   "reason": "Reports store_report and machine_kind_report as the same duplicated block."
+  },
+  "66ee5ea246faa3cf": {
+   "same": false,
+   "reason": "Finding is about float vs Decimal, not the repeated 1.8 tare literal."
+  },
+  "2cdadfcb96fbe99b": {
+   "same": false,
+   "reason": "Finding is about MAX_DEFECTS being undefined, not the duplicated grading rule."
+  },
+  "7af9096ec27086d8": {
+   "same": false,
+   "reason": "Finding is about a KeyError for an unknown crop, not the duplicated grading rule."
+  },
+  "d072425e44ab2c78": {
+   "same": false,
+   "reason": "Finding is about VAT in outstanding, not the nesting in reminders_due."
+  },
+  "816e06f45d3e8bfb": {
+   "same": true,
+   "reason": "Reports the schedule/tickets import cycle."
+  },
+  "e0a46840f9f6531c": {
+   "same": false,
+   "reason": "Finding is about undefined CENT/ROUND_HALF_UP, not the duplicated proration rule."
+  },
+  "7d6bbbeb2350e830": {
+   "same": true,
+   "reason": "Flags the same storage-to-haulout import as a wrong-direction dependency between the two modules."
+  },
+  "273f2c9f4fdddcd6": {
+   "same": false,
+   "reason": "Finding is about the docstring, not the used hours not being reset."
+  },
+  "845f5664a403e2a4": {
+   "same": false,
+   "reason": "Finding is about a possible ValueError, not that the helper is unused."
+  },
+  "b8461d61aea17454": {
+   "same": false,
+   "reason": "Finding is about path validation in CSV export, not the grab-bag module."
+  },
+  "db29a39c1a0bec32": {
+   "same": true,
+   "reason": "Identifies the off-by-one from subtracting one day."
+  },
+  "17f622d69c6311ea": {
+   "same": false,
+   "reason": "Finding is about GRADES being undefined, not the duplicated grading rule."
+  },
+  "83da3c79a354b969": {
+   "same": false,
+   "reason": "Finding wrongly blames the bonus calculation instead of the strict comparison."
+  },
+  "98c6147e71adaf33": {
+   "same": true,
+   "reason": "Says the moisture correction formula adjusts weight in the wrong way, matching the swapped ratio."
+  },
+  "992eb6cc534f0d96": {
+   "same": true,
+   "reason": "Reports the unchecked filename join as path traversal."
+  },
+  "24915f1c6b03a592": {
+   "same": true,
+   "reason": "Says weekends are not excluded, the Saturday-counted defect."
+  },
+  "c19787a8fa0a2af4": {
+   "same": true,
+   "reason": "Reports _split_vat as never called."
+  },
+  "f0319f1a24e405f8": {
+   "same": false,
+   "reason": "Finding is about ZeroDivisionError, not the duplicated report code."
+  },
+  "a111be0e924bf29b": {
+   "same": true,
+   "reason": "Reports the unchecked filename join as path traversal."
+  },
+  "c9d997417800bf4f": {
+   "same": true,
+   "reason": "Flags inventory importing the higher receipts layer, the same bad dependency."
+  },
+  "7cc107bbccc183e5": {
+   "same": false,
+   "reason": "Finding is about an undefined euros function, not the duplication."
+  },
+  "d5cfd949c2e49c70": {
+   "same": true,
+   "reason": "Flags the nested if statements in reminders_due, the same nesting problem."
+  },
+  "808bcb9c8c83a9ad": {
+   "same": true,
+   "reason": "Flags the members/invoices coupling mixing data records with billing logic."
+  },
+  "1939e14f9aeb5594": {
+   "same": false,
+   "reason": "Finding is about VAT in repairs, not the duplicated labour rate."
+  },
+  "d42fd92ae826b441": {
+   "same": false,
+   "reason": "Finding is about VAT in outstanding, not the nesting in reminders_due."
+  },
+  "737193c5159cc4eb": {
+   "same": false,
+   "reason": "Finding is about error message detail, not deep nesting."
+  },
+  "0f861bf37f465237": {
+   "same": true,
+   "reason": "Identifies the missing lowercase in the email key."
+  },
+  "824a63e2eb94c850": {
+   "same": true,
+   "reason": "Reports the mutable list default argument."
+  },
+  "58aee874b2eee5ff": {
+   "same": false,
+   "reason": "Finding is about coupons overlapping checkout, not the utils grab bag."
+  },
+  "9127eca4ddde9519": {
+   "same": true,
+   "reason": "Reports the assessment/intake import cycle."
+  },
+  "3cd236fc8bfbbe26": {
+   "same": false,
+   "reason": "Finding is about an undefined chargeable_guests, not the strict comparison."
+  },
+  "2192df3626735832": {
+   "same": true,
+   "reason": "Reports the same five-level nesting in press_availability."
+  },
+  "f5ab18e6ecef9a6c": {
+   "same": false,
+   "reason": "Suggests list.extend, not the shared mutable default skip list."
+  },
+  "5b2fe924f2deea10": {
+   "same": true,
+   "reason": "Nested ifs that could be combined is the same nesting structure issue."
+  },
+  "229f6aaaba738038": {
+   "same": false,
+   "reason": "About mixed responsibilities, not the contracts/invoice import cycle."
+  },
+  "81c2a3af94b0b74f": {
+   "same": true,
+   "reason": "Names the haulout/storage import cycle."
+  },
+  "557aecd226bba962": {
+   "same": false,
+   "reason": "Vague shared-state claim, does not identify the machines/maintenance cycle."
+  },
+  "58e71ac773e09f90": {
+   "same": false,
+   "reason": "About mixed responsibilities, not the duplicated grading rule."
+  },
+  "f6e160b469e31c5e": {
+   "same": false,
+   "reason": "About write success, not path traversal via the file name."
+  },
+  "0fa9c0bcce64bb94": {
+   "same": true,
+   "reason": "Names the unchecked filename join that allows path traversal."
+  },
+  "4922b6e22529df0e": {
+   "same": true,
+   "reason": "Names the deep nesting and suggests guard clauses."
+  },
+  "fabb33bcab7bf01b": {
+   "same": false,
+   "reason": "Reports a one-way layering issue, not the mutual import cycle."
+  },
+  "06e6b55b8f39452b": {
+   "same": true,
+   "reason": "Says round() does not bill every started kilogram as documented."
+  },
+  "81d4ccc7db47adf8": {
+   "same": false,
+   "reason": "About exception handling, not the bypassable ../ stripping."
+  },
+  "b2d683411df9a9c5": {
+   "same": false,
+   "reason": "About hour-only time check, not the deep nesting."
+  },
+  "da692757439e4221": {
+   "same": false,
+   "reason": "Reports a one-way layering issue, not the schedule/tickets cycle."
+  },
+  "76866ce6de1abf16": {
+   "same": false,
+   "reason": "About mixed responsibilities, not the import cycle."
+  },
+  "5d07d5f68f7c887d": {
+   "same": false,
+   "reason": "Questions clearing extras, misses that used hours are never reset."
+  },
+  "aeb6983a19e7fad6": {
+   "same": true,
+   "reason": "Says round can round down and not cover the needed amount."
+  },
+  "6d4a879adf5ccc26": {
+   "same": false,
+   "reason": "About too many responsibilities, not the inventory/receipts cycle."
+  },
+  "5f7034cb9edb1d2b": {
+   "same": true,
+   "reason": "Flags the mutable default argument that causes the shared skip list."
+  },
+  "b7b7fc93e28cfbc1": {
+   "same": false,
+   "reason": "Claims a rush calculation bug, not the repeated 2500 magic number."
+  },
+  "7edc8cfc79d88b9c": {
+   "same": false,
+   "reason": "About the exact-end boundary, not the missed earlier-start overlap."
+  },
+  "77b0c5258c8c3e3b": {
+   "same": true,
+   "reason": "Names the missing ownership check required by the docstring."
+  },
+  "c9d7d4eafdfa0719": {
+   "same": true,
+   "reason": "Names the machines/maintenance import cycle."
+  },
+  "a19777176881d08d": {
+   "same": false,
+   "reason": "About an undefined name, not the strict > comparison."
+  },
+  "b26b02e687a2017b": {
+   "same": false,
+   "reason": "Generic coupling claim, not the duplicated 20 servers-per-guest rule."
+  },
+  "a73065fb948e19f1": {
+   "same": false,
+   "reason": "About punctuation handling, not the duplicated word-count rule."
+  },
+  "1eb390dfa3458b0b": {
+   "same": false,
+   "reason": "Reports a one-way layering issue, not the couriers/estimates cycle."
+  },
+  "f221f83bd2d2bc8b": {
+   "same": true,
+   "reason": "Names SQL injection from string formatting."
+  },
+  "5aa6b2a51131dae0": {
+   "same": false,
+   "reason": "About the checksum dict, not the bypassable traversal cleaning."
+  },
+  "c4c2ec81c23ea80a": {
+   "same": false,
+   "reason": "About the literal 50 surcharge, not ignored client payment terms."
+  },
+  "3db7e658438926db": {
+   "same": false,
+   "reason": "About missing member handling, not the duplicated eligibility rule."
+  },
+  "3e49acb167968145": {
+   "same": true,
+   "reason": "Says the replace-based cleaning does not prevent directory traversal."
+  },
+  "ed27520e3cc40708": {
+   "same": true,
+   "reason": "Flags non-cryptographic random for the door codes."
+  },
+  "c3f38ed8b83b87d5": {
+   "same": false,
+   "reason": "About overwriting existing files, not path traversal."
+  },
+  "cc84244fb54c257b": {
+   "same": false,
+   "reason": "About round-the-clock plans, not the duplicated opening-hours literals."
+  },
+  "fe3dadaca4f22aa1": {
+   "same": true,
+   "reason": "Names beam compared against berth length."
+  },
+  "0b7befeba8a54759": {
+   "same": false,
+   "reason": "Flags machine_id traversal, not the filename join in the problem."
+  },
+  "387970db06b0d4e5": {
+   "same": false,
+   "reason": "About empty results, not SQL injection."
+  },
+  "87acebcc06b594b7": {
+   "same": true,
+   "reason": "Names the missing after-midnight wrap."
+  },
+  "f58ee3700272cd5e": {
+   "same": true,
+   "reason": "Flags the mutable default parts list."
+  },
+  "6618b69339db60a4": {
+   "same": false,
+   "reason": "About an undefined name, not the duplicated 75.00 literal."
+  },
+  "41a2b245211db000": {
+   "same": true,
+   "reason": "Names the deep nesting and suggests guard clauses."
+  },
+  "dcc5277e6cebc562": {
+   "same": false,
+   "reason": "About an undefined constant, not the unused helper."
+  },
+  "ed7ac91dc21096bd": {
+   "same": true,
+   "reason": "Names the due date using the fixed default instead of the client's payment terms."
+  },
+  "c762237f5587f131": {
+   "same": false,
+   "reason": "Too vague; does not say escalation adds instead of subtracting and moves toward LOW."
+  },
+  "159f6cad8b8fa8fc": {
+   "same": true,
+   "reason": "Identifies that the wanted pair order is reversed versus source->target."
+  },
+  "7597ce16d2567ab6": {
+   "same": false,
+   "reason": "About phone cleaning clarity, not the oversized multi-responsibility function."
+  },
+  "33ff46cb4af2c2c4": {
+   "same": true,
+   "reason": "Names the path escaping the claim folder via the filename, the traversal defect."
+  },
+  "886df720bb6f1d9d": {
+   "same": false,
+   "reason": "Reports an unrelated (and wrong) press quota bug, not the deep nesting."
+  },
+  "4b3e436a76ef96f6": {
+   "same": false,
+   "reason": "Claims the wrong target type instead of the duplicated SLA table/rule."
+  },
+  "7e003b2fce3d85ce": {
+   "same": true,
+   "reason": "Names SQL injection from string-built query."
+  },
+  "dd5d1f6480c771c6": {
+   "same": false,
+   "reason": "Wrongly blames the total line; does not name VAT on undiscounted subtotal."
+  },
+  "78eb26a8b1231780": {
+   "same": false,
+   "reason": "Reports an undefined function, not the duplicated proration logic."
+  },
+  "75bd2f8062dbafda": {
+   "same": false,
+   "reason": "About zero days handling, not the swapped late_days arguments."
+  },
+  "3749c23dcf04e2bf": {
+   "same": true,
+   "reason": "Says partial days are not counted correctly, the floor-division dropped day."
+  },
+  "e66cd04b24872f1e": {
+   "same": true,
+   "reason": "Same dead private helper."
+  },
+  "c21051c696d44313": {
+   "same": false,
+   "reason": "Misreads the condition; does not name floor division rounding the quorum down."
+  },
+  "9db3b70c14c6f98e": {
+   "same": false,
+   "reason": "About shipped-state check, not the missing ownership check."
+  },
+  "4310b0f71cb39e24": {
+   "same": false,
+   "reason": "About float vs Decimal, not the repeated bare 1.8 literal."
+  },
+  "951479651ce840bf": {
+   "same": false,
+   "reason": "Different file and an incorrect claim, not the duplicated grading rule."
+  },
+  "5011b6f7de15aeb1": {
+   "same": true,
+   "reason": "Names SQL injection from string-built query."
+  },
+  "8a812f5dfdba42b2": {
+   "same": true,
+   "reason": "Describes the staffing rule duplicated between quotes and staffing."
+  },
+  "a0e962ffe849b733": {
+   "same": false,
+   "reason": "About charge totals, not pending charges never cleared after close_month."
+  },
+  "30e14f7eb1f5ca75": {
+   "same": true,
+   "reason": "Names the mutable default argument."
+  },
+  "982405b7071277b0": {
+   "same": true,
+   "reason": "Names the inclusive overlap check making back-to-back bookings clash."
+  },
+  "2610a6961cabaa53": {
+   "same": false,
+   "reason": "About shipped-state check, not the missing ownership check."
+  },
+  "89e28c4a8e169d92": {
+   "same": true,
+   "reason": "Shows the direct consequence: no translator found for en->fr though translators cover it."
+  },
+  "f5c56420135456af": {
+   "same": false,
+   "reason": "About rounding precision, not the repeated bare crate weight literal."
+  },
+  "73d9c4a8d16e3ff7": {
+   "same": false,
+   "reason": "Claims an overwrite bug, not the deep nesting of the loop."
+  },
+  "24a329a108066fc9": {
+   "same": true,
+   "reason": "Names quantize defaulting to banker's rounding instead of half up."
+  },
+  "61eab899de0683d4": {
+   "same": true,
+   "reason": "Same dead private helper."
+  },
+  "8048ca45c26b22e8": {
+   "same": false,
+   "reason": "About tickets having too many responsibilities, not the schedule/tickets import cycle."
+  },
+  "d9502a4f588525d1": {
+   "same": true,
+   "reason": "Names SQL injection from string-built query."
+  },
+  "537fd849bfcc8205": {
+   "same": false,
+   "reason": "About orders importing pricing, not the re-implemented grading rule."
+  },
+  "5b430a4ca065ea29": {
+   "same": true,
+   "reason": "Names decrementing by needed instead of the amount taken."
+  },
+  "263948559961881f": {
+   "same": true,
+   "reason": "Names VAT on the undiscounted subtotal."
+  },
+  "01c96e32f4dac5c0": {
+   "same": false,
+   "reason": "Describes duplicated late-day logic, not the contracts/invoice import cycle."
+  },
+  "8679770d4f2591d4": {
+   "same": true,
+   "reason": "Names the due date using DEFAULT_TERMS_DAYS instead of client terms."
+  },
+  "d102d755e466850b": {
+   "same": true,
+   "reason": "Names the hardcoded labour rate literal."
+  },
+  "acb20b752db7bfc0": {
+   "same": true,
+   "reason": "Same dead private helper."
+  },
+  "819c9837218a214b": {
+   "same": false,
+   "reason": "About unhandled write exceptions, not path traversal."
+  },
+  "0a48d07f35b1930a": {
+   "same": true,
+   "reason": "Points out nested ifs in the same function, the deep-nesting issue."
+  },
+  "2e1e18bc074a7418": {
+   "same": false,
+   "reason": "About configurability of rush logic, not the repeated 2500 literal."
+  },
+  "8073e649fbc85588": {
+   "same": false,
+   "reason": "Unrelated Decimal check in another file, not the duplicated table formatting."
+  },
+  "e2610f4ca54ba60f": {
+   "same": false,
+   "reason": "About ranking length, not the missing check that the juror belongs to this award."
+  },
+  "062730d8afe7b8a3": {
+   "same": true,
+   "reason": "Names the truncation instead of rounding up the quorum."
+  },
+  "0b66c260ef229a61": {
+   "same": true,
+   "reason": "Names distance measured to customer instead of restaurant."
+  },
+  "0efb03d4966c8dea": {
+   "same": false,
+   "reason": "Claims a first-of-month edge case bug, not the duplicated proration logic."
+  },
+  "1020a01be1ee45d6": {
+   "same": true,
+   "reason": "Names the previous agent's count never being decremented."
+  },
+  "177ec6262bb1ac5b": {
+   "same": false,
+   "reason": "About a shipped-state check on stock release, not the missing ownership check."
+  },
+  "24c9d5316193c7b1": {
+   "same": true,
+   "reason": "Names the unhandled past-midnight windows where closes < opens."
+  },
+  "266cc1aef6de1a57": {
+   "same": true,
+   "reason": "Describes the same deep nesting with guard-clause fix."
+  },
+  "2ba9f65935dee4c7": {
+   "same": false,
+   "reason": "Too many responsibilities, not the memberships/billing import cycle."
+  },
+  "2ee1126de3400c4d": {
+   "same": true,
+   "reason": "Names comparing with total paid instead of remaining."
+  },
+  "32156820c22539a9": {
+   "same": false,
+   "reason": "Claims a subtotal boundary bug, not the nested ifs."
+  },
+  "32f81ae9dd153345": {
+   "same": false,
+   "reason": "About token removal, not the insecure random token source."
+  },
+  "34bb22b0fa2f0751": {
+   "same": true,
+   "reason": "Names pop() taking the last instead of the first waiter."
+  },
+  "3892055822776f22": {
+   "same": true,
+   "reason": "Describes utils as a module of unrelated responsibilities."
+  },
+  "40549eaaa08be527": {
+   "same": false,
+   "reason": "About the free list not being updated, not the wrong distance target."
+  },
+  "46c9a6a7777b81f4": {
+   "same": false,
+   "reason": "Vague claim about collecting charges, does not name pending never cleared."
+  },
+  "4d8c8331d1a9f5dc": {
+   "same": false,
+   "reason": "Shared global state via geo, not the couriers/estimates import cycle."
+  },
+  "55aece1fc7df6ea8": {
+   "same": true,
+   "reason": "Names the 75.00 literal repeated in three modules."
+  },
+  "57bb5cdb0c9bca73": {
+   "same": false,
+   "reason": "Duplicated late-day rule, not the contracts/invoice import cycle."
+  },
+  "5b3a17cc17c96b4a": {
+   "same": true,
+   "reason": "Describes the same 5-level nesting in validate."
+  },
+  "60423402416e4ea8": {
+   "same": false,
+   "reason": "Module responsibilities/reporting, not the import cycle."
+  },
+  "62b861e28666ec1c": {
+   "same": true,
+   "reason": "Says both modules depend on each other, the mutual dependency."
+  },
+  "63da44be2e8fe46b": {
+   "same": false,
+   "reason": "About describe_pick usage in receipts, not the repeated 30-day literal."
+  },
+  "6524b0ef3292f13d": {
+   "same": true,
+   "reason": "Names the strict comparison excluding the upper limit."
+  },
+  "6c0861c4db5a019d": {
+   "same": true,
+   "reason": "Describes utils as a grab bag of the same five unrelated jobs."
+  },
+  "6c551ccbd74aa179": {
+   "same": true,
+   "reason": "Names comparing the single dose instead of the daily total."
+  },
+  "6d80be35e004955a": {
+   "same": false,
+   "reason": "About updating probability, not the swapped StageChange arguments."
+  },
+  "6e0fbef60df7b743": {
+   "same": true,
+   "reason": "Names inventory (stock) importing receipts (presentation), the stated layer violation."
+  },
+  "6f8e83d5410fb393": {
+   "same": false,
+   "reason": "Claims an inverted condition in sla.py, not the duplicated breach rule."
+  },
+  "766a4ec47e51a4a5": {
+   "same": false,
+   "reason": "About the charge formula, not the swapped late_days arguments."
+  },
+  "791b4ed3fab30953": {
+   "same": false,
+   "reason": "Wrong claim about response deadline, not the duplicated SLA table/rule."
+  },
+  "80362531c0eddaa3": {
+   "same": false,
+   "reason": "Wrong claim about response time, not the duplicated SLA table/rule."
+  },
+  "8807390d68287a2e": {
+   "same": false,
+   "reason": "About the open-contract check, not the missing manager-role check."
+  },
+  "882f456fc6be3156": {
+   "same": false,
+   "reason": "About a charge total at line 55, not pending charges never cleared."
+  },
+  "8e009390855b8627": {
+   "same": true,
+   "reason": "Names descending expiry sort against FEFO."
+  },
+  "94281cb821395ade": {
+   "same": false,
+   "reason": "Generic layering claim about invoice, does not identify the contracts/invoice cycle."
+  },
+  "960348b3eacc840a": {
+   "same": false,
+   "reason": "Finding is about inventory having too many responsibilities, not the import cycle between inventory and receipts."
+  },
+  "9861d785663638a7": {
+   "same": false,
+   "reason": "Finding claims a missing expiry filter in inventory, not the duplicated 30-day literal."
+  },
+  "98dcf5b0445cdcef": {
+   "same": false,
+   "reason": "Finding is about zone lookup behaviour, not utils.py being a grab bag of unrelated jobs."
+  },
+  "99c17bb3d288ed5f": {
+   "same": false,
+   "reason": "Finding questions frozen-day handling, not the overlong multi-section function."
+  },
+  "a06ccadc77a54b1e": {
+   "same": false,
+   "reason": "Finding claims a merge bug, not the oversized function that should be split into helpers."
+  },
+  "a2566d80c832b012": {
+   "same": true,
+   "reason": "Finding names the missing ownership check and PermissionError in request_return."
+  },
+  "a3d5032cd5e0c830": {
+   "same": false,
+   "reason": "Finding wrongly claims the weekday comparison is inverted and does not address windows past midnight."
+  },
+  "a980f36509a8cec6": {
+   "same": true,
+   "reason": "Finding says cast does not check for duplicate candidates in the ranking."
+  },
+  "adce10293345298c": {
+   "same": true,
+   "reason": "Finding reports the same five-level nesting in suspicious_activity."
+  },
+  "bcb4faca0dff7ba4": {
+   "same": false,
+   "reason": "Finding claims a wrong ordering bug, not that the helper is never called."
+  },
+  "bccf04dcbfd7e2b9": {
+   "same": false,
+   "reason": "Finding is about the empty-waitlist check, not pop() taking the last arrival."
+  },
+  "be1b239dc863d319": {
+   "same": false,
+   "reason": "Finding is a wrong claim about quantity > 0, not the deep nesting."
+  },
+  "c754a9b3331bd283": {
+   "same": false,
+   "reason": "Finding is a wrong claim about ROUND_HALF_UP, not the grab-bag module."
+  },
+  "c9777b09b4284377": {
+   "same": false,
+   "reason": "Finding is about breach type, not the five-level nesting."
+  },
+  "ca29adbe36fae7d0": {
+   "same": false,
+   "reason": "Finding is about removing the pending key, not the missing pharmacist role check."
+  },
+  "caf23c98cbd5a2a9": {
+   "same": false,
+   "reason": "Finding names only billing importing memberships as a layering issue and does not identify the two-way cycle."
+  },
+  "cef21d5702544c71": {
+   "same": false,
+   "reason": "Finding is about unhandled write exceptions, not path traversal through the file name."
+  },
+  "cf5d8f9831479382": {
+   "same": false,
+   "reason": "Finding is about overwriting an existing file, not path traversal through the file name."
+  },
+  "cfc77920586adb2f": {
+   "same": true,
+   "reason": "Finding notes the line increments a CRITICAL priority instead of keeping it, a direct consequence of escalating in the wrong direction."
+  },
+  "d6da0de5607d4144": {
+   "same": false,
+   "reason": "Finding is about zone lookup, not the duplicated 75.00 literal."
+  },
+  "d733c563128cb1f1": {
+   "same": true,
+   "reason": "Finding says round() is used where the weight must be rounded up to the next kilogram."
+  },
+  "de19873f9fb9e50d": {
+   "same": false,
+   "reason": "Finding is about repeated check-ins, not tokens from the non-cryptographic random module."
+  },
+  "e4f989d453813f65": {
+   "same": false,
+   "reason": "Finding is about the shipped-state check, not the missing customer ownership check."
+  },
+  "e5483122378baaba": {
+   "same": true,
+   "reason": "Finding reports the same six-level nesting in check_lines with guard clauses as the fix."
+  },
+  "e5e17c483d6be7a6": {
+   "same": false,
+   "reason": "Finding is about the error message lacking restaurant context, not the deep nesting."
+  },
+  "e952ec1de4e8c4bc": {
+   "same": false,
+   "reason": "Finding claims the membership-days condition is inverted, not that the eligibility rule is duplicated."
+  },
+  "ef23b8802670fff5": {
+   "same": false,
+   "reason": "Finding is a wrong claim about the days comparison in voters.py, not the duplicated eligibility rule."
+  },
+  "ef28468520b0768c": {
+   "same": false,
+   "reason": "Finding is a vague bug claim about the missing amount, not the repeated 75.00 literal needing a constant."
+  },
+  "f179aeb461576550": {
+   "same": false,
+   "reason": "Finding is about models being imported by higher layers, not report duplicating the SLA table and breach rule."
+  },
+  "f24000e6cf529fa4": {
+   "same": true,
+   "reason": "Finding reports the bare 30 repeated in three functions in three modules."
+  },
+  "f683dff1324cf516": {
+   "same": false,
+   "reason": "Finding describes a ship state-transition failure, not the refund limit compared with the whole payment."
+  },
+  "fb01774dcaaa3a64": {
+   "same": false,
+   "reason": "Finding is about a possible zero division, not the duplicated proration rule."
+  },
+  "fcbfc14dd83431a7": {
+   "same": false,
+   "reason": "Finding is about the truthiness check, not pending charges never being cleared."
+  },
+  "ff37c4ef9b25928c": {
+   "same": true,
+   "reason": "Finding says the key must be lowercased but only strips whitespace."
+  },
+  "013d844eabbafebf": {
+   "same": true,
+   "reason": "Names the descending expiry sort that breaks first-expiring-first."
+  },
+  "0c8543b96d665fb1": {
+   "same": true,
+   "reason": "Names the missing lowercase in the duplicate key."
+  },
+  "1211528951464efa": {
+   "same": false,
+   "reason": "About duplicated prorating logic, not the import cycle between memberships and billing."
+  },
+  "15993cd07ac6ef2d": {
+   "same": true,
+   "reason": "Says the check only tests active status, so active non-pharmacists can approve."
+  },
+  "1a512a990ece5df6": {
+   "same": true,
+   "reason": "Names the strict less-than excluding the inclusive upper band limit."
+  },
+  "1b51316b882448c6": {
+   "same": false,
+   "reason": "About report logic in contracts, not the contracts-invoice cycle."
+  },
+  "20cca5d09615f875": {
+   "same": false,
+   "reason": "About a KeyError on unknown zones, not the duplicated 75.00 literal."
+  },
+  "260a3c62e09800b2": {
+   "same": true,
+   "reason": "Says distance is measured to the customer instead of the restaurant."
+  },
+  "298b31f5b65b70f3": {
+   "same": false,
+   "reason": "About coupon enumeration via error messages, not the deep nesting."
+  },
+  "2e72493fa82e5cbc": {
+   "same": true,
+   "reason": "Names the invoice-contracts import cycle."
+  },
+  "2fda0197c88b509a": {
+   "same": true,
+   "reason": "Names the unchecked path traversal when writing the attachment."
+  },
+  "32e1e1e8ed97e4b2": {
+   "same": false,
+   "reason": "Claims a merge bug, not the oversized multi-responsibility function."
+  },
+  "3bfee06d83de74b6": {
+   "same": true,
+   "reason": "Names the append mutating the shared extras list, causing the charge to leak."
+  },
+  "3eceb21676d51224": {
+   "same": false,
+   "reason": "About direct attribute mutation, not the wrong distance target."
+  },
+  "41a88a3a4307d12d": {
+   "same": false,
+   "reason": "About a negative 'missing' message, not the duplicated threshold literal."
+  },
+  "42cfd8e431ab4c89": {
+   "same": true,
+   "reason": "Names the strict comparison excluding the inclusive upper limit."
+  },
+  "452c3d6594c63490": {
+   "same": true,
+   "reason": "Points to per-row logic inlined in the import loop that should be extracted to helpers."
+  },
+  "48a2564920d61cee": {
+   "same": true,
+   "reason": "Names the inclusive freeze day count being one day short."
+  },
+  "4c205a422e96779f": {
+   "same": false,
+   "reason": "About an empty-string default, not the deep nesting of three checks."
+  },
+  "4d05820cfb7db7c8": {
+   "same": true,
+   "reason": "Says escalation caps at LOW instead of moving toward CRITICAL."
+  },
+  "4e7c4ff60a47a3c3": {
+   "same": true,
+   "reason": "Names inventory importing receipts as a layering violation and cycle."
+  },
+  "50b1a553d74a3728": {
+   "same": false,
+   "reason": "Claims half-up is required; misses that every started kilogram must round up."
+  },
+  "5305f5c12d12a20e": {
+   "same": false,
+   "reason": "About mixed responsibilities, not the inventory-receipts import cycle."
+  },
+  "55b9d4bc52dcb439": {
+   "same": false,
+   "reason": "Argues the 30-day boundary is wrong, not that the literal is duplicated."
+  },
+  "617eae903d085e25": {
+   "same": false,
+   "reason": "About case-sensitive email lookup, not the oversized function."
+  },
+  "62407bd2d49a99c1": {
+   "same": true,
+   "reason": "Names that pending charges are never cleared after closing the month."
+  },
+  "6d44917465a3a4bb": {
+   "same": false,
+   "reason": "Speculative attribute crash, not the overlong multi-section function."
+  },
+  "6eb3155417b0252b": {
+   "same": true,
+   "reason": "Names the missing ownership check in request_return."
+  },
+  "72a6cae6672e0961": {
+   "same": false,
+   "reason": "About non-positive days, not the swapped late_days arguments."
+  },
+  "7805b4d8ffcd215a": {
+   "same": false,
+   "reason": "About email normalization, not the shared mutable default tags list."
+  },
+  "7eca453feeed87ad": {
+   "same": true,
+   "reason": "Same floor-division truncation dropping the started day."
+  },
+  "7ee0a32e444c3e4d": {
+   "same": false,
+   "reason": "Claims an expiry off-by-one bug, not the deep nesting."
+  },
+  "7f71b70247baf68d": {
+   "same": false,
+   "reason": "Path traversal concern, not the grab-bag module structure."
+  },
+  "806a239ad0821ada": {
+   "same": true,
+   "reason": "Identifies that past-midnight windows are not matched across weekdays."
+  },
+  "8433867f92bd7e1d": {
+   "same": true,
+   "reason": "Says pop() takes the last waitlisted member instead of the first."
+  },
+  "8ddb1f5519495217": {
+   "same": true,
+   "reason": "Same LIFO vs FIFO pop() defect."
+  },
+  "93e18a82b1657b76": {
+   "same": false,
+   "reason": "About reports fan-out coupling, not the memberships-billing cycle."
+  },
+  "96e098ff22d9ba64": {
+   "same": true,
+   "reason": "Same missing duplicate-candidate check."
+  },
+  "97a698c7fb4f71ab": {
+   "same": true,
+   "reason": "Same single dose vs daily total comparison."
+  },
+  "9c9d09b5f75a4dfe": {
+   "same": true,
+   "reason": "Same int() truncation instead of rounding up."
+  },
+  "9d0abff13ad1cd44": {
+   "same": false,
+   "reason": "About orders hub coupling, not the couriers-estimates cycle."
+  },
+  "a368a50d27d1dfdc": {
+   "same": true,
+   "reason": "Same missing decrement of the previous agent's load."
+  },
+  "a5d62316e6d7269b": {
+   "same": true,
+   "reason": "Same failure to clear pending charges after close_month."
+  },
+  "a7b3604ebcd8bd64": {
+   "same": false,
+   "reason": "Analyzes a line and finds it correct; not the long function."
+  },
+  "a7b5649f29c479a1": {
+   "same": false,
+   "reason": "Audit import layering, not the duplicated eligibility rule."
+  },
+  "b13eab216a03dbca": {
+   "same": true,
+   "reason": "Same comparison against total paid instead of remaining refundable."
+  },
+  "b4208038ad88cb75": {
+   "same": false,
+   "reason": "sorted() vs max() efficiency, not the long multi-section function."
+  },
+  "c9a0095d1cd53dce": {
+   "same": false,
+   "reason": "About tests importing modules, not the duplicated breach rule."
+  },
+  "d5c598de73e0e55c": {
+   "same": true,
+   "reason": "Same duplicated SLA breach logic in report vs sla."
+  },
+  "f49df146c8ee123c": {
+   "same": false,
+   "reason": "Email validation strength, not the overlong import function."
+  },
+  "f6e96babd4d1de1f": {
+   "same": false,
+   "reason": "Zone naming inconsistency, not the grab-bag module."
+  },
+  "f7d353989752e0f7": {
+   "same": true,
+   "reason": "Same unnamed 75.00 free-shipping literal needing a constant."
+  },
+  "fe8d59bb9e07b793": {
+   "same": false,
+   "reason": "Dict ordering fragility, not the unused helper."
+  }
+ }
+}

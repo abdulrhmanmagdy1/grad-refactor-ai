@@ -1,0 +1,15 @@
+{
+  "_comment": "GgufProvider settings for the project review with Qwen3.6-35B-A3B (Q4_K_M, about 19 GB; one 24 GB GPU or two 16 GB). It needs llama-cpp-python with the qwen35moe architecture (training/kaggle/bench_kernel.py installs a pinned 0.4.10 CUDA wheel). The thinking mode is switched off through template_defaults.",
+  "python": "../.venv-train/bin/python",
+  "model_dir": "../models/Qwen3.6-35B-A3B-GGUF",
+  "model_id": "ggml-org/Qwen3.6-35B-A3B-GGUF",
+  "model_revision": "52f9f9b8052fb9c8b69bba4a95eda0f319ac3d2a",
+  "gguf_file": "Qwen3.6-35B-A3B-Q4_K_M.gguf",
+  "gguf_sha256": "f4ffe03c9139e6a905a5d346f77d9fabdd179367c3280dfd005d1e75ca5ed8c8",
+  "context_tokens": 8192,
+  "gpu_layers": -1,
+  "device": "cuda",
+  "dtype": "float16",
+  "template_defaults": {"enable_thinking": false},
+  "load_timeout_s": 1800
+}
