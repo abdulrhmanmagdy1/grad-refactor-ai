@@ -10,14 +10,13 @@ There is no single "accuracy" for this project, because it has two modes that do
 |---|---|---|
 | One function, fine-tuned model, single agent (arm C) | Refactoring accepted (all checks pass) | **79.5%** (70/88) |
 | One function, fine-tuned model, multi-agent (arm D) | Refactoring accepted (all checks pass) | **39.8%** (35/88) |
-| Whole project, final version (v4), 14B model, test3 and test4 | Known problems found | **70.8%** (75/106) |
-| ... test3 (never used for tuning) | Known problems found | **71.7%** (38/53) |
-| ... test4 (new, never reviewed before the freeze) | Known problems found | **69.8%** (37/53) |
-| ... both | Logic bugs found | **70.8%** (34/48) |
-| ... both | Security problems found | **87.5%** (14/16) |
-| Whole project, static checks only (no AI), v4, both | Known problems found | **43.4%** (46/106) |
-| Whole project, previous version (v3) on test3 | Known problems found | 58.5% (31/53) |
-| Whole project, all frozen runs (v1 to v4) | Fixes marked "ready" that broke a test | **0 of 19** |
+| **Whole project, final version (v5), Qwen3.6-35B-A3B, test5** | **Known problems found** | **79.2%** (42/53) |
+| ... test5 | Logic bugs found | **79.2%** (19/24) |
+| ... test5 | Security problems found | **100%** (8/8) |
+| ... test5 | Fixable bugs solved by some proposed fix | **71.9%** (23/32) |
+| Whole project, static checks only (no AI), v5, test5 | Known problems found | 49.1% (26/53) |
+| Whole project, previous version (v4, 14B), test3 and test4 | Known problems found | 70.8% (75/106) |
+| Whole project, all frozen runs (v1 to v5) | Fixes marked "ready" that broke a test | **0 of 22** |
 
 ## 2. Mode 1: one function (guard-clause refactoring)
 
@@ -55,6 +54,46 @@ Fine-tuning details: LoRA adapter on Qwen2.5-Coder-0.5B, 627 training records, 8
 ## 3. Mode 2: whole project review
 
 Each test set is 8 small Python projects with problems written in on purpose, each with hidden tests. "Found" means a separate judge, who did not know which system produced the finding, confirmed that the finding describes the known problem. A finding that only lands on the right line does not count.
+
+### Final version v5 (test5, frozen before any review of it)
+
+Protocol `project-bench-v5` (freeze record `freeze-test5.json`, commit 0182d68), Qwen3.6-35B-A3B
+Q4_K_M (a 2026 open-weight mixture of experts, 3B of 35B parameters active per token, Apache
+2.0) on Kaggle's 2 x T4. v5 adds deterministic detectors for numbers repeated across
+modules, grab-bag modules, arguments passed in the wrong order and lookup tables copied
+between modules, names each deeply nested function with its depth, asks the bug finder to
+state what should happen and what the line does instead (prompt `project-v6`, at most 40
+words), and drops model claims that a defined name is undefined. All of it was designed on
+dev, test, test2, test3 and test4. test5 was written by four new authors for this
+measurement and had never been reviewed; `experiments/evaluation/project-bench/v5/SEEN-BEFORE-FREEZE.md`
+lists nine places an automatic security review showed the developer before the freeze.
+
+| Problem type | Static only | Full system |
+|---|---|---|
+| **All problems** | 26/53 (49.1%) | **42/53 (79.2%, 95% CI 67% to 88%)** |
+| Logic bugs | 5/24 | **19/24** |
+| Security | 7/8 | **8/8** |
+| Code quality | 9/13 | 10/13 |
+| Architecture | 5/8 | 5/8 |
+
+The full system found every problem the static checks found and 16 more (exact McNemar
+p = 0.00003). It located 50 of the 53 problems; 8 located ones were described as something
+else, mostly architecture (a rule written again in a second module, an import cycle through
+module-level imports) where the agent reported mixed responsibilities instead.
+
+| Measure | test5 |
+|---|---|
+| Findings | 182 (85 on a known problem, 47%) |
+| Trap locations flagged | 11/16 |
+| Fixable bugs solved by some proposed fix | 23/32 |
+| Fixable bugs solved by fixes marked "ready" | 3/32 |
+| Fixes marked "ready" that broke a test | 0 |
+| Median review time per project | 8.7 min (v4 with the 14B: 24 min) |
+
+On HumanEvalFix (164 bugs written by people, never trained on) with the same bug-finder
+prompt, Qwen3.6 found 148/164 and the 14B 140/164; on the correct versions Qwen3.6 reported
+nothing for 55/164 and the 14B for 31/164. Development runs on test3: v4 38/53, v5 with
+the 14B 41/53, v5 with Qwen3.6 44/53 (`experiments/evaluation/project-bench/v5-development/`).
 
 ### Final version v4 (test3 and test4, frozen before any v4 review)
 
@@ -174,4 +213,6 @@ This is a ceiling for orientation, not a fair contest. The projects and the judg
 | Project review, v3 (test 3) | `experiments/evaluation/project-bench/test3/report.md` |
 | Project review, final v4 (test3, test4) | `experiments/evaluation/project-bench/v4/test3/report.md`, `.../v4/test4/report.md` |
 | v4 judge labels and pairs | `experiments/evaluation/project-bench/v4/judge/` |
+| Project review, final v5 (test5) | `experiments/evaluation/project-bench/v5/test5/report.md` |
+| v5 judge labels and pairs | `experiments/evaluation/project-bench/v5/judge/` |
 | Scoring rules and freeze procedure | `docs/evaluation/project-benchmark.md` |

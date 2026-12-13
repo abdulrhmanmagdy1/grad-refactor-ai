@@ -1,0 +1,75 @@
+{
+  "job": {
+    "kind": "bench",
+    "split": "test5",
+    "model": "qwen3.6-35b",
+    "projects": [],
+    "bundle_sha256": "f0c3690dbc39d0e6c346f05f3b700757dcde82b1249c357902100051636d50bf",
+    "development": false
+  },
+  "started_at": "2026-12-13T12:43:33+00:00",
+  "steps": [
+    {
+      "step": "hardware",
+      "seconds": 0.0,
+      "ok": true
+    },
+    {
+      "step": "bundle",
+      "seconds": 49.1,
+      "ok": true
+    },
+    {
+      "step": "install",
+      "seconds": 22.0,
+      "ok": true
+    },
+    {
+      "step": "model",
+      "seconds": 263.7,
+      "ok": true
+    },
+    {
+      "step": "benchmark",
+      "seconds": 4435.0,
+      "ok": true
+    }
+  ],
+  "hardware": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "ram_total_kb": 32869292,
+    "nvidia_smi": "Tesla T4, 15360 MiB, 580.178.04, 7.5\nTesla T4, 15360 MiB, 580.178.04, 7.5"
+  },
+  "bundle": {
+    "bundle_sha256": "f0c3690dbc39d0e6c346f05f3b700757dcde82b1249c357902100051636d50bf",
+    "git_head": "0182d6893f8199e27442dd9cf4b451ae110c6d5f",
+    "git_dirty": false
+  },
+  "cuda12_libs": [
+    "/tmp/grad/repo/.venv/lib/python3.11/site-packages/nvidia/cuda_runtime/lib",
+    "/tmp/grad/repo/.venv/lib/python3.11/site-packages/nvidia/cublas/lib"
+  ],
+  "llama": {
+    "llama_cpp": "0.4.10+cu124",
+    "gpu_offload": true
+  },
+  "model": {
+    "repo": "ggml-org/Qwen3.6-35B-A3B-GGUF",
+    "revision": "52f9f9b8052fb9c8b69bba4a95eda0f319ac3d2a",
+    "file": "Qwen3.6-35B-A3B-Q4_K_M.gguf",
+    "sha256": "f4ffe03c9139e6a905a5d346f77d9fabdd179367c3280dfd005d1e75ca5ed8c8",
+    "wheel": {
+      "url": "https://github.com/JamePeng/llama-cpp-python/releases/download/v0.4.10-cu124-linux-20261205/llama_cpp_python-0.4.10%2Bcu124-cp311-cp311-linux_x86_64.whl",
+      "name": "llama_cpp_python-0.4.10+cu124-cp311-cp311-linux_x86_64.whl",
+      "sha256": "3d944ee3ff5dba24a692444f280e6bd7da1cead49681cea9c64204c5d6ad8281"
+    },
+    "template_defaults": {
+      "enable_thinking": false
+    },
+    "verified": true
+  },
+  "finished_at": "2026-12-13T14:03:03+00:00",
+  "ok": true
+}

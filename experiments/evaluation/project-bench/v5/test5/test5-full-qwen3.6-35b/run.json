@@ -1,0 +1,57 @@
+{
+  "protocol": "project-bench-v5",
+  "split": "test5",
+  "arm": "full-qwen3.6-35b",
+  "started_at": "2026-12-13T12:49:43+00:00",
+  "projects": {
+    "bakery": "fd02bc337e1d748c9e7a49fe8c16c72f4a363c027ca8fcadcc17b70a4fd4b48f",
+    "coldchain": "f5e180fecc7be5dce55e956b7aedd3891292b2096acd2d470532013a86b8bf8b",
+    "kennel": "72d610cadd96722781031ab8fcf41645f3aaec909c8a0c91565ab2d82818dbdb",
+    "museum": "46a0c4a1ce18444ba0d25bdf1a74a13600b54663eb71fe3fb7656b94bddfcb94",
+    "printshop": "817754ee6b9b50352296648718a4339f3438d715239aa240059b02ddb5bc590b",
+    "solarco": "c4989fddccac9bfcacb104234192b53ffd66ea1dd8fe2ee0d042c99b18ab9b32",
+    "theater": "8f898f20d28baf027e820df0d9e14033a488b18925311c9052cb7c1c83baec06",
+    "tutoring": "25f4dc7e0f04b4a1063fcff2785536f787d4bcedd1f63c8b248c20a4f3cfcc4e"
+  },
+  "settings": {
+    "max_calls": 260,
+    "time_limit_s": 6000,
+    "bug_functions": 60,
+    "quality_windows": 30,
+    "window_lines": 160,
+    "max_fixes": 20,
+    "max_findings_checked": 60,
+    "fix_steps": 4,
+    "run_tests": true,
+    "finder_tokens": 768,
+    "architecture_tokens": 700,
+    "checker_tokens": 160,
+    "fixer_tokens": 1200,
+    "reviewer_tokens": 256,
+    "spec_functions": 8,
+    "spec_tokens": 700,
+    "spec_checks": 2,
+    "max_input_tokens": 6000,
+    "call_timeout_s": 240.0,
+    "seed": 42
+  },
+  "model": {
+    "model_id": "ggml-org/Qwen3.6-35B-A3B-GGUF",
+    "model_revision": "52f9f9b8052fb9c8b69bba4a95eda0f319ac3d2a",
+    "gguf_file": "Qwen3.6-35B-A3B-Q4_K_M.gguf",
+    "gguf_sha256": "f4ffe03c9139e6a905a5d346f77d9fabdd179367c3280dfd005d1e75ca5ed8c8",
+    "context_tokens": 8192
+  },
+  "frozen": false,
+  "freeze_problems": [],
+  "git": {
+    "commit": "",
+    "dirty": false
+  },
+  "python": "3.11.15",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "finished_at": "2026-12-13T14:03:03+00:00",
+  "model_arm": "qwen3.6-35b",
+  "frozen_except_model": true,
+  "development": false
+}

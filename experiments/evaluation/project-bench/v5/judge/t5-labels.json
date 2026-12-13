@@ -1,0 +1,346 @@
+{
+ "protocol": "project-bench-v5",
+ "judge": "claude-opus-5-5",
+ "labels": {
+  "15f23bcf952416ba": {
+   "same": true,
+   "reason": "Wrong type for argument 3 is the direct symptom of passing the APR where the months belong."
+  },
+  "18ca4c9242652c25": {
+   "same": false,
+   "reason": "Finding questions the lux condition, not the deep nesting of plan_walls."
+  },
+  "629a77953a47152d": {
+   "same": true,
+   "reason": "Too many branches is the same structural issue of an overloaded assess_site."
+  },
+  "14a1fd7ec64e2cc9": {
+   "same": true,
+   "reason": "Flags the shared mutable default for on_order."
+  },
+  "1d6014e3e74606de": {
+   "same": true,
+   "reason": "Notes the ascending rating tiebreak contradicts better-rated first and should be descending."
+  },
+  "28ec73153dd66cc2": {
+   "same": false,
+   "reason": "A magic number is unrelated to the function being too long and mixed."
+  },
+  "2cc9705e720e7847": {
+   "same": true,
+   "reason": "High complexity with a split-into-helpers suggestion matches the problem."
+  },
+  "f04642168af64279": {
+   "same": false,
+   "reason": "Talks about parsing vs validation, not the duplicated temperature ranges."
+  },
+  "481eed2ab3fcb0c1": {
+   "same": false,
+   "reason": "Talks about purchasing responsibilities, not the stock-orders import cycle."
+  },
+  "e7ded5166fe64a68": {
+   "same": true,
+   "reason": "Reports the same bookings-vaccines import cycle."
+  },
+  "54bb444255585b76": {
+   "same": true,
+   "reason": "Identifies that True sorts after False so rush jobs go last."
+  },
+  "3775936ca1145321": {
+   "same": true,
+   "reason": "Nested if statements in open_starts point at the deep nesting."
+  },
+  "51eaee07a02cd5db": {
+   "same": false,
+   "reason": "Sanitizing the customer name is unrelated to the long function."
+  },
+  "d7b0c13858bfc7ad": {
+   "same": false,
+   "reason": "Claims a day_start bug, not the deep nesting of schedule_day."
+  },
+  "a72e0494a97a03a0": {
+   "same": true,
+   "reason": "Reports _overlaps as never called."
+  },
+  "aa70118b9442888e": {
+   "same": true,
+   "reason": "Reports path traversal from filename joined to archive_dir."
+  },
+  "c1ab304c7c08d45b": {
+   "same": true,
+   "reason": "Long function finding matches the overloaded build_claim_report."
+  },
+  "9d1a2213e5ff7ca7": {
+   "same": false,
+   "reason": "A mypy operator error is not the dead _overlaps function."
+  },
+  "124eba532437d231": {
+   "same": false,
+   "reason": "An unpacking bug in accessions is not the duplicated parsing in loans."
+  },
+  "8e86bbe540a3804b": {
+   "same": true,
+   "reason": "Reports the SQL injection from the formatted jurisdiction."
+  },
+  "498e013a4c244107": {
+   "same": true,
+   "reason": "Flags the shared mutable default for seen."
+  },
+  "7390f95ff5f9eb55": {
+   "same": false,
+   "reason": "Questions the delivered status, not the long function."
+  },
+  "4479f4ed59f1ea60": {
+   "same": true,
+   "reason": "Reports path traversal from dog_id."
+  },
+  "16c78a5a5d8f1c2d": {
+   "same": false,
+   "reason": "Undefined DAYS_PER_YEAR is not the per mille divided by 100 bug."
+  },
+  "92337d0ae983f00e": {
+   "same": false,
+   "reason": "list.extend suggestion is not the duplicated render and totals logic."
+  },
+  "91e917b13f74102a": {
+   "same": true,
+   "reason": "Nested if statements in plan_walls point at the deep nesting."
+  },
+  "f7614a7368c644d4": {
+   "same": true,
+   "reason": "Identifies the strict end comparison excluding the last loan day."
+  },
+  "efb0e848fad595b9": {
+   "same": false,
+   "reason": "Complexity of assign_seats is not the duplicated 48-hour rule."
+  },
+  "86d428a7a46c7522": {
+   "same": false,
+   "reason": "Readability of ceiling division is not the duplicated press-sheet rule."
+  },
+  "b8ca4ddcc0edf288": {
+   "same": true,
+   "reason": "Names per-sheet finishing charged by copies instead of sheets."
+  },
+  "7c0664768cddc22d": {
+   "same": true,
+   "reason": "Names the month-only filter ignoring the year."
+  },
+  "8871499598678f0b": {
+   "same": false,
+   "reason": "About a magic number, not the overlong multi-concern function."
+  },
+  "8a07dea0c8dc58cc": {
+   "same": true,
+   "reason": "Reports the same orders/stock import cycle."
+  },
+  "d075d9e82b312350": {
+   "same": true,
+   "reason": "Describes the overs rule duplicated between quotes and stock that can drift."
+  },
+  "204881e07a13b11e": {
+   "same": true,
+   "reason": "Says expiry is checked against check-in instead of check-out."
+  },
+  "897314d81ae66e19": {
+   "same": false,
+   "reason": "About a None delivery fee, not the duplicated invoice_totals logic."
+  },
+  "6267b5a0ba9ac241": {
+   "same": false,
+   "reason": "About argument count, not deep nesting or repeated clash check."
+  },
+  "458024abe8bb635d": {
+   "same": false,
+   "reason": "About mixed responsibilities in billing, not the sessions/billing cycle."
+  },
+  "253b501d20d86c12": {
+   "same": true,
+   "reason": "Flags the same stock-imports-orders dependency for shortfall_for_orders."
+  },
+  "9cb6e5c7a303de1a": {
+   "same": true,
+   "reason": "Names floor division under-producing; ceiling needed."
+  },
+  "d495c9815d392462": {
+   "same": true,
+   "reason": "Names comparing b.first_day with a.first_day instead of a.last_day."
+  },
+  "0516756d5ca92a3c": {
+   "same": true,
+   "reason": "Names path traversal through unchecked filename join."
+  },
+  "517f50ef6cf34979": {
+   "same": false,
+   "reason": "About accession string conversion, not deep nesting."
+  },
+  "da841174ff76f2e8": {
+   "same": true,
+   "reason": "Says expiry is checked against check-in instead of check-out."
+  },
+  "742e9bf1c55e8ac2": {
+   "same": false,
+   "reason": "About mixed responsibilities, not the duplicated 48-hour rule."
+  },
+  "1e15a05a21826126": {
+   "same": true,
+   "reason": "Reports the same five-level nesting in medication_tasks."
+  },
+  "c1a176dc9985315e": {
+   "same": true,
+   "reason": "Flags non-cryptographic random used for the share token."
+  },
+  "ed6febce0c4859b7": {
+   "same": true,
+   "reason": "Flags non-cryptographic random used for the hold token."
+  },
+  "6bc72d5ed80c3273": {
+   "same": true,
+   "reason": "Names strict < excluding renewals on the deadline day."
+  },
+  "48deb89f8d5f0297": {
+   "same": true,
+   "reason": "Names directory traversal on the unchecked write path."
+  },
+  "cd61af772bfc24ea": {
+   "same": false,
+   "reason": "About a loss bound in sizing, not the duplicated production estimate."
+  },
+  "49653ead4e526b07": {
+   "same": true,
+   "reason": "Names floor division dropping the partial box."
+  },
+  "99667ab6ac1cf8bd": {
+   "same": false,
+   "reason": "About a KeyError on dict access, not deep nesting."
+  },
+  "c94e160670b8fa61": {
+   "same": false,
+   "reason": "About leading zeros, not the duplicated accession parsing."
+  },
+  "fa7af5b94c65b0f5": {
+   "same": true,
+   "reason": "Points at the nested ifs that make up the deep nesting."
+  },
+  "200310fd7401892c": {
+   "same": false,
+   "reason": "Speculates about global state, does not identify the import cycle."
+  },
+  "b3dfec36009535e9": {
+   "same": true,
+   "reason": "Reports the same accessions/condition import cycle."
+  },
+  "e710fcc6368de8a8": {
+   "same": false,
+   "reason": "Generic complexity score, does not describe the nesting or flag-loop issue."
+  },
+  "07c8c954c3bbc0f6": {
+   "same": false,
+   "reason": "Finding is about case-sensitive suffix check, not the path traversal."
+  },
+  "0965202a28ed2c5e": {
+   "same": true,
+   "reason": "Flags build_claim_report as overly complex and suggests extracting helpers, the same oversized-function issue."
+  },
+  "0b1ce25ecb1c7cef": {
+   "same": false,
+   "reason": "Claims an inverted condition, not the duplicated 48-hour rule across modules."
+  },
+  "532643476349524f": {
+   "same": false,
+   "reason": "A list.extend lint is unrelated to the overlong function."
+  },
+  "a0e53bf9a788d8f2": {
+   "same": false,
+   "reason": "A magic number in sizing.py does not identify financing re-implementing the production estimate."
+  },
+  "0563b48f608686a4": {
+   "same": true,
+   "reason": "Names the mutable default argument."
+  },
+  "2ac6499dd0c9b519": {
+   "same": true,
+   "reason": "Reports the same 4-level nesting in assign_seats."
+  },
+  "e1e1a73e468f2709": {
+   "same": true,
+   "reason": "Flags build_slip as overly complex and suggests splitting into helpers."
+  },
+  "9bb18adb1c2d368e": {
+   "same": true,
+   "reason": "Reports the same 5-level nesting in schedule_day."
+  },
+  "10b21b1da543e8bf": {
+   "same": true,
+   "reason": "Reports the deep nesting in plan_walls."
+  },
+  "d72c882d47c654b5": {
+   "same": true,
+   "reason": "Identifies the subtotal logic duplicating Invoice.subtotal, part of the same duplicated block."
+  },
+  "19f8cf9e8c088c6d": {
+   "same": false,
+   "reason": "About postcode uppercasing, not the oversized function."
+  },
+  "27d40a69e46e6dd2": {
+   "same": true,
+   "reason": "Names SQL injection through string-built query."
+  },
+  "711e9047416ea795": {
+   "same": false,
+   "reason": "About mixed responsibilities, not the press-sheet rule duplicated in stock."
+  },
+  "f50a6b51512daca1": {
+   "same": false,
+   "reason": "About string-building efficiency, not blocks crossing an aisle."
+  },
+  "1a5e226eedbe5ef2": {
+   "same": false,
+   "reason": "A loop-to-all() lint, not the closed-interval overlap bug."
+  },
+  "ed7f5fb998f5aa9a": {
+   "same": true,
+   "reason": "Names the final open excursion being dropped."
+  },
+  "c04c7996934fb156": {
+   "same": true,
+   "reason": "Names the mutable default argument."
+  },
+  "f0e832d992e9bf4a": {
+   "same": true,
+   "reason": "Names truncation instead of rounding up."
+  },
+  "392b7a10ae88ac0e": {
+   "same": true,
+   "reason": "Names .seconds ignoring days."
+  },
+  "3b701bfdc58b4d3f": {
+   "same": true,
+   "reason": "Names path traversal via shipment id."
+  },
+  "eaa9ec6a7659bf04": {
+   "same": true,
+   "reason": "Reports the same 6-level nesting in open_starts."
+  },
+  "cfa96037c1179800": {
+   "same": false,
+   "reason": "A list.extend lint, not the duplicated render block."
+  },
+  "fbe2677cc64e110c": {
+   "same": true,
+   "reason": "Names cash_out added instead of subtracted."
+  },
+  "b9ae988abd731623": {
+   "same": true,
+   "reason": "Names the billing-sessions import cycle."
+  },
+  "dbfd4f42cf2adbbf": {
+   "same": false,
+   "reason": "Only asks to name the constant; does not identify duplication of sizing's production estimate."
+  },
+  "b5ae567b9d62e3ce": {
+   "same": true,
+   "reason": "Names SQL injection through string-built query."
+  }
+ }
+}
