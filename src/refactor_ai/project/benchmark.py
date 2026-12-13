@@ -38,7 +38,10 @@ from refactor_ai.project.workspace import IntakeError, Workspace, extract_projec
 # with a third split; v4 reviews every function and line, adds the dead-code, clone,
 # path-traversal, HTML-escaping and re-implemented-rule detectors and the module purposes
 # in the architecture map, and is measured on test3 again and on a fourth, new split.
-PROTOCOL_ID = "project-bench-v4"
+# v5 adds the repeated-literal, grab-bag-module, arguments-out-of-order and copied-table
+# detectors, precise nesting titles, prompt project-v6 with short problem sentences, the
+# undefined-name filter and Qwen3.6-35B-A3B, and is measured once on test5.
+PROTOCOL_ID = "project-bench-v5"
 DATASET_ROOT = Path("datasets") / "project_bench" / "v1"
 SPLITS = ("dev", "test", "test2", "test3", "test4", "test5")
 # Splits that run only under a freeze record.

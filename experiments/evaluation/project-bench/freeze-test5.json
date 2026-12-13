@@ -1,0 +1,77 @@
+{
+  "protocol": "project-bench-v5",
+  "split": "test5",
+  "projects": {
+    "bakery": "fd02bc337e1d748c9e7a49fe8c16c72f4a363c027ca8fcadcc17b70a4fd4b48f",
+    "coldchain": "f5e180fecc7be5dce55e956b7aedd3891292b2096acd2d470532013a86b8bf8b",
+    "kennel": "72d610cadd96722781031ab8fcf41645f3aaec909c8a0c91565ab2d82818dbdb",
+    "museum": "46a0c4a1ce18444ba0d25bdf1a74a13600b54663eb71fe3fb7656b94bddfcb94",
+    "printshop": "817754ee6b9b50352296648718a4339f3438d715239aa240059b02ddb5bc590b",
+    "solarco": "c4989fddccac9bfcacb104234192b53ffd66ea1dd8fe2ee0d042c99b18ab9b32",
+    "theater": "8f898f20d28baf027e820df0d9e14033a488b18925311c9052cb7c1c83baec06",
+    "tutoring": "25f4dc7e0f04b4a1063fcff2785536f787d4bcedd1f63c8b248c20a4f3cfcc4e"
+  },
+  "code": {
+    "scripts/project_benchmark.py": "2924f52df3b02c95cc36995e04d51506b83338c1e4da60beb5e62a232720bb17",
+    "src/refactor_ai/project/__init__.py": "9d5be7daa150138ed5905bc3356684a1e7f258fc6eaa9a56af700cebd36e8444",
+    "src/refactor_ai/project/agents.py": "e69408840d4114c1c0d0ecc720dacfd4441ff9e7e9869ebdfb33ebd1b918545f",
+    "src/refactor_ai/project/arguments.py": "4867bc06aa5afa69af4f9d1fad3045731b1fffc287e95da72e7dc6fffbf3fbc4",
+    "src/refactor_ai/project/benchmark.py": "df6d29e4295f3f3e572582f2e730588e0ef1b936888652940e7b21bc20866f72",
+    "src/refactor_ai/project/clones.py": "5065b18d080f75854ffd3a1b60a045f41c7a88555cbf5fef9401501f281b52ba",
+    "src/refactor_ai/project/cohesion.py": "6561402b4c31a6440fa005643aab0c6821ba48cb2037666920ffafbed9ad3ab2",
+    "src/refactor_ai/project/deadcode.py": "733e665968447caa17dd6ad869ace9e8f1a59ac54a9d75072ce26d36ca60c72b",
+    "src/refactor_ai/project/fixes.py": "1e87373c7ec549668b6c9b22bf05f9951fb7580e262835c38249be00d82d9f6d",
+    "src/refactor_ai/project/index.py": "93bbbe662062513d97b0140bc0771fd4f7569a3a475030f06a9cff5177e14d33",
+    "src/refactor_ai/project/magic.py": "3a93fd6c40dd870bbb5d4948194a0b7951e7cf5b3ad2007499da21115085ebd6",
+    "src/refactor_ai/project/models.py": "55e4aef1fc4c5494ecf8cf072830b021ddb84374ca2afb48ef836bcc80957938",
+    "src/refactor_ai/project/reimplemented.py": "5645dc7e93adee5be5a352cf42e49cec7d202b17cef6e06548a4b31b2163f5f2",
+    "src/refactor_ai/project/review.py": "887efbc2d90fe62d2f81f97dddb8a455c427f7e79d5c6a6693cff2f9bb53b658",
+    "src/refactor_ai/project/rules.py": "c394e7a5ed9f841cb58bb4223d233d3de0738bca21c75d6fc1dbeba383b02561",
+    "src/refactor_ai/project/runtime.py": "14cc50c94ae73d0432ad9c200aa1a458787d24bc88cf37c1d9286260ab4191ee",
+    "src/refactor_ai/project/service.py": "4fc4db911ee87906eb83b32d70453008c9d9481639c4a390e8108d63f18a4515",
+    "src/refactor_ai/project/static.py": "1918b4373eebcc2faaf26a939c864c179b6a6b2939b5b635e86b57cce0bdfb2e",
+    "src/refactor_ai/project/tables.py": "fede8f2ab5d567e077758eae33a3b383ee6025509cc15039f9158b45802d4c00",
+    "src/refactor_ai/project/testrun.py": "1749f59bfe1e312396eb80155132b6fe8b1eeca24a4bdc2b1e0b79e47ffc2476",
+    "src/refactor_ai/project/typecheck.py": "ea2075872bde02fc0f1d20399128a7c9b7f5ea4fe7080db2c79b37cbce1cb7de",
+    "src/refactor_ai/project/workspace.py": "08ef139a256fdf6ceaf6800bc45f88514df752c69cbeb65447defe5bff7615e8",
+    "src/refactor_ai/providers/gguf.py": "315b1b56209af92c72b97daf6050bedd4e5fb55a02f25858696a1af464facd48",
+    "src/refactor_ai/providers/gguf_worker.py": "87d9bfb4ac9bd26a13b694dc1405bc669321b365763932521d525f0a47a63b47"
+  },
+  "settings": {
+    "max_calls": 260,
+    "time_limit_s": 6000,
+    "bug_functions": 60,
+    "quality_windows": 30,
+    "window_lines": 160,
+    "max_fixes": 20,
+    "max_findings_checked": 60,
+    "fix_steps": 4,
+    "run_tests": true,
+    "finder_tokens": 768,
+    "architecture_tokens": 700,
+    "checker_tokens": 160,
+    "fixer_tokens": 1200,
+    "reviewer_tokens": 256,
+    "spec_functions": 8,
+    "spec_tokens": 700,
+    "spec_checks": 2,
+    "max_input_tokens": 6000,
+    "call_timeout_s": 240.0,
+    "seed": 42
+  },
+  "model": {
+    "model_id": "ggml-org/Qwen3.6-35B-A3B-GGUF",
+    "model_revision": "52f9f9b8052fb9c8b69bba4a95eda0f319ac3d2a",
+    "gguf_file": "Qwen3.6-35B-A3B-Q4_K_M.gguf",
+    "gguf_sha256": "f4ffe03c9139e6a905a5d346f77d9fabdd179367c3280dfd005d1e75ca5ed8c8",
+    "context_tokens": 8192
+  },
+  "matching": {
+    "line_tolerance": 2
+  },
+  "frozen_at": "2026-12-13T12:24:46+00:00",
+  "git": {
+    "commit": "3dd7bf56efd2a1afec8fb03ba42c2ea9a30b6a8d",
+    "dirty": true
+  }
+}
