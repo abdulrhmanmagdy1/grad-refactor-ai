@@ -431,3 +431,160 @@ def test_shared_or_coincidental_tables_are_not_copies(tmp_path):
         },
     )
     assert found == []
+
+
+def test_record_fields_copied_as_tuples(tmp_path):
+    (finding,) = copied(
+        tmp_path,
+        {
+            "cold/__init__.py": "",
+            "cold/products.py": """
+                from dataclasses import dataclass
+
+
+                @dataclass
+                class ProductClass:
+                    name: str
+                    min_c: float
+                    max_c: float
+                    minutes: int
+
+
+                PRODUCT_CLASSES = {
+                    "frozen": ProductClass("frozen", -60.0, -18.0, 30),
+                    "chilled": ProductClass("chilled", 0.0, 5.0, 60),
+                    "pharma": ProductClass("pharma", 2.0, 8.0, 15),
+                }
+                """,
+            "cold/manifests.py": """
+                from cold.products import ProductClass
+
+                LIMITS = {"frozen": (-60.0, -18.0), "chilled": (0.0, 5.0), "pharma": (2.0, 8.0)}
+                # Other numbers of the records, or numbers out of order, are not the fields.
+                OTHER = {"frozen": (-18.0, -60.0), "chilled": (5.0, 60.0), "pharma": (8.0, 9.0)}
+                """,
+        },
+    )
+    assert finding.title.startswith("`manifests.LIMITS` in cold/manifests.py copies the table")
+    assert finding.line_start == 3
+
+
+# --- the same rule in two places (reimplemented and clones) ----------------------------------
+
+
+def rules_found(tmp_path, files: dict[str, str]) -> list[Finding]:
+    workspace, index = workspace_of(tmp_path, files)
+    return static.reimplemented_findings(workspace, index)
+
+
+def test_one_setting_under_two_names_with_units(tmp_path):
+    found = rules_found(
+        tmp_path,
+        {
+            "stage/__init__.py": "",
+            "stage/boxoffice.py": """
+                from datetime import timedelta
+
+                CHANGES_CLOSE = timedelta(hours=48)
+                REFUND_FEE_PERCENT = 15
+
+
+                def can_refund(hours_left):
+                    return timedelta(hours=hours_left) >= CHANGES_CLOSE
+                """,
+            "stage/subscriptions.py": """
+                CHANGES_CLOSE_HOURS = 48
+                REFUND_FEE_RATE = 0.15
+                # The same value with an unrelated name, and a related name with another value.
+                SEATS_PER_ROW = 48
+                CHANGES_OPEN_HOURS = 72
+
+
+                def can_exchange(hours_left):
+                    return hours_left >= CHANGES_CLOSE_HOURS
+                """,
+        },
+    )
+    assert sorted((f.title, f.line_start) for f in found) == [
+        (
+            "`subscriptions.CHANGES_CLOSE_HOURS` is the same setting as "
+            "`boxoffice.CHANGES_CLOSE` under another name",
+            9,
+        ),
+        (
+            "`subscriptions.REFUND_FEE_RATE` is the same setting as "
+            "`boxoffice.REFUND_FEE_PERCENT` under another name",
+            2,
+        ),
+    ]
+
+
+def test_one_format_parsed_with_two_copies_of_a_pattern(tmp_path):
+    (finding,) = rules_found(
+        tmp_path,
+        {
+            "museum/__init__.py": "",
+            "museum/accessions.py": r"""
+                import re
+
+                ACCESSION_PATTERN = re.compile(r"^(\d{4})\.(\d{1,4})$")
+                WORD = re.compile(r"[a-z]+")
+                """,
+            "museum/loans.py": r"""
+                import re
+
+                _NUMBER = re.compile(r"^(\d{4})\.(\d{1,4})$")
+                # Short or plain patterns are shared by chance.
+                _WORD = re.compile(r"[a-z]+")
+
+
+                def canonical(text):
+                    match = _NUMBER.match(text)
+                    return match.group(0) if match else _WORD.sub("", text)
+                """,
+        },
+    )
+    assert finding.title == (
+        "`loans.canonical` parses the same format as `accessions.ACCESSION_PATTERN` with its "
+        "own copy of the pattern"
+    )
+    assert (finding.file, finding.line_start) == ("museum/loans.py", 9)
+
+
+def test_helper_body_written_out_instead_of_called(tmp_path):
+    workspace, index = workspace_of(
+        tmp_path,
+        {
+            "shop/__init__.py": "",
+            "shop/invoices.py": """
+                def totals(invoice, rate):
+                    net = sum(line.cents for line in invoice.lines) + invoice.fee
+                    vat = round(net * rate)
+                    return net, vat
+
+
+                def render(invoice, rate):
+                    rows = [invoice.number]
+                    net = sum(line.cents for line in invoice.lines) + invoice.fee
+                    vat = round(net * rate)
+                    rows.append(f"{net} {vat}")
+                    return rows
+
+
+                def statement(invoice, rate):
+                    net, vat = totals(invoice, rate)
+                    net = sum(line.cents for line in invoice.lines) + invoice.fee
+                    vat = round(net * rate)
+                    return net + vat
+                """,
+        },
+    )
+    found = [f for f in static.clone_findings(workspace, index) if "writes out" in f.title]
+    # `statement` calls the helper, so its copy is not a forgotten call.
+    assert [(f.title, f.line_start, f.line_end) for f in found] == [
+        (
+            "`render` in shop/invoices.py writes out the body of `totals` instead of calling it",
+            9,
+            10,
+        )
+    ]

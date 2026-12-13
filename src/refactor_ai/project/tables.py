@@ -8,8 +8,11 @@ wrapped in `frozenset`, `set`, `tuple`, `list`, `dict`, `OrderedDict` or
 or a display of the same shape written inside a function. Entries are compared as values:
 numbers by value (`0.1` and `Decimal("0.10")`), names by their dotted text (`Priority.HIGH`),
 and a number wrapped in a one-argument call (`timedelta(hours=4)`) equals the bare number
-(`4`) when all such entries of the table share the call and keyword (a unit). A dict entry
-counts when its key and value are equal, an item of a list, tuple or set when it is in both.
+(`4`) when all such entries of the table share the call and keyword (a unit). A tuple of two
+or more numbers (`(2.0, 8.0)`) equals a record built by a call (`ProductClass("pharma", 2.0,
+8.0, 15)`) whose positional arguments hold those numbers in a row: a copy of some of the
+record's fields. A dict entry counts when its key and value are equal, an item of a list,
+tuple or set when it is in both.
 
 A copy is reported when it shares at least 3 entries with the table, these are at least 70%
 of the smaller table and at least half of the larger, the copying module imports the
@@ -107,6 +110,14 @@ def _canonical(node: ast.expr) -> Value:
             return ("unit", f"{_dotted(node.func)}({keyword + '=' if keyword else ''})", number)
     if isinstance(node, (ast.Tuple, ast.List)):
         return ("seq", tuple(_canonical(item) for item in node.elts))
+    if isinstance(node, ast.Call) and len(node.args) >= 2 and _dotted(node.func):
+        if not any(isinstance(a, ast.Starred) for a in node.args):
+            return (
+                "record",
+                _dotted(node.func),
+                tuple(_canonical(a) for a in node.args),
+                ast.dump(node, include_attributes=False),
+            )
     return ("expr", ast.dump(node, include_attributes=False))
 
 
@@ -218,6 +229,12 @@ def _equal(owner: Value, copy: Value) -> str | None:
         return ""
     if owner[0] == "unit" and copy[0] == "num" and owner[2] == copy[1]:
         return owner[1]
+    if owner[0] == "record" and copy[0] == "seq" and len(copy[1]) >= 2:
+        fields, part = owner[2], copy[1]
+        if all(item[0] == "num" for item in part) and any(
+            fields[i : i + len(part)] == part for i in range(len(fields) - len(part) + 1)
+        ):
+            return ""
     return None
 
 

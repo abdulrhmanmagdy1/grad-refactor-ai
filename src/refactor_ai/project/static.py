@@ -371,6 +371,32 @@ def clone_findings(workspace: Workspace, index: ProjectIndex) -> list[Finding]:
         if clone.whole and places in identical:
             continue
         lines = first.line_end - first.line_start + 1
+        if clone.inlined:
+            helper = second.symbol.rsplit(".", 1)[-1]
+            found.append(
+                Finding(
+                    id="",
+                    category=Category.QUALITY,
+                    severity=Severity.MEDIUM,
+                    source="static:index:duplicated-code",
+                    file=first.file,
+                    line_start=first.line_start,
+                    line_end=first.line_end,
+                    symbol=first.symbol,
+                    title=f"`{first.symbol}` in {first.file} writes out the body of "
+                    f"`{second.symbol}` instead of calling it",
+                    explanation=f"Lines {first.line_start}-{first.line_end} of {first.file} "
+                    f"repeat the {clone.statements} assignments of `{second.symbol}` "
+                    f"({second.file}, lines {second.line_start}-{second.line_end}) and do not "
+                    f"call `{helper}`. The rule now lives in two places: a change to "
+                    f"`{helper}` does not reach `{first.symbol}`, and the two give different "
+                    "results.",
+                    evidence=f"{clone.statements} statements, {clone.tokens} tokens, equal "
+                    "syntax trees after renaming",
+                    recommendation=f"Call `{helper}` here and use what it returns.",
+                )
+            )
+            continue
         if (first.file, first.symbol) == (second.file, second.symbol):
             title = f"`{first.symbol}` in {first.file} repeats the same {lines}-line block twice"
         else:
@@ -450,6 +476,35 @@ def reimplemented_findings(workspace: Workspace, index: ProjectIndex) -> list[Fi
             evidence = f"{copy.text} and {copy.owner} are both {copy.rule}"
             recommendation = (
                 f"Use `{copy.owner}` from {copy.owner_file} instead of a second constant."
+            )
+        elif copy.kind == "pattern":
+            where = f"`{module}.{copy.symbol}`" if copy.symbol else f"`{module}`"
+            title = f"{where} parses the same format as `{owner}` with its own copy of the pattern"
+            explanation = (
+                f"Line {copy.line_start} of {copy.file} uses the regular expression "
+                f"{copy.rule}, which {copy.owner_file} already uses at line {copy.owner_line} "
+                f"(`{copy.owner}`). The format is parsed in two places: {drift}other, and "
+                "the two modules accept or write different values."
+            )
+            evidence = f"both modules give {copy.rule} to re"
+            recommendation = (
+                f"Use the parsing of {copy.owner_file} (`{copy.owner}` or the function built on "
+                "it) instead of a second pattern."
+            )
+        elif copy.kind == "renamed":
+            name = copy.text.split(" = ")[0]
+            title = f"`{module}.{name}` is the same setting as `{owner}` under another name"
+            explanation = (
+                f"{copy.file} defines `{copy.text}` at line {copy.line_start}, and "
+                f"{copy.owner_file} defines `{copy.owner} = {copy.rule}` at line "
+                f"{copy.owner_line}: the names describe the same rule and the values are "
+                f"equal once their units are applied. {drift}other, and the two modules "
+                "apply different rules."
+            )
+            evidence = f"{copy.text} and {copy.owner} = {copy.rule} hold the same value"
+            recommendation = (
+                f"Keep the rule in one place: import `{copy.owner}` from {copy.owner_file} "
+                "(or a function that applies it) instead of a second constant."
             )
         else:
             where = f"`{copy.symbol}` in {copy.file}" if copy.symbol else copy.file

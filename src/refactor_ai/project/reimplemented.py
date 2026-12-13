@@ -25,6 +25,15 @@ Three shapes are found, each between two modules of the project (test files take
   function's body. B must import A or a module of A's package, and for a method the
   receiver in B must share a word with the method's class (`driver` or `trip.driver` for
   `Driver`) or be a name annotated with it.
+- One setting under two names. Two modules of one package each define a public upper-case
+  constant, the names share at least two words once units are left out (`CHANGES_CLOSE`
+  and `CHANGES_CLOSE_HOURS`), and the values are equal once units are applied:
+  `timedelta(hours=48)` equals 48 in a constant whose name says hours, a percent (`_PERCENT`,
+  `_PCT`) equals its fraction (`15` and `0.15`). Neither module needs to import the other.
+- One format under two patterns. Two modules of one package give the same regular
+  expression to `re` (`re.compile(r"^(\\d{4})\\.(\\d{1,4})$")`): the format is parsed in two
+  places. The pattern must be at least `MIN_PATTERN` characters and use at least two of
+  `\\d \\w \\s ( [ { + * ? ^ $ |`, so a plain word or separator does not count.
 
 Precision matters more than recall, so a lot is left out: common numbers (0, 1, 2, 10, 60,
 365, powers of two, ...), values that two constants share, constants whose name spells
@@ -1134,6 +1143,209 @@ def _loses_to_twin(copy: Copy, copies: list[Copy]) -> bool:
     return False
 
 
+# Units a constant's name can state, in seconds; a percent is a fraction of 100.
+_TIME_UNITS = {
+    "second": Decimal(1), "sec": Decimal(1), "minute": Decimal(60),
+    "hour": Decimal(3600), "day": Decimal(86400), "week": Decimal(604800),
+}  # fmt: skip
+_PERCENT_WORDS = frozenset({"percent", "pct"})
+_UNIT_STEMS = frozenset(_stem(w) for w in (*_TIME_UNITS, "seconds", "minutes", "hours", "days",
+                                           "weeks", "secs", "mins", *_PERCENT_WORDS, "rate",
+                                           "fraction", "share"))  # fmt: skip
+_TIMEDELTA = ("timedelta", "datetime.timedelta", "dt.timedelta")
+
+
+def _name_words(name: str) -> list[str]:
+    return [w.lower() for w in _WORD.findall(name) if not w.isdigit()]
+
+
+def _setting(name: str, node: ast.expr) -> tuple[Decimal, Decimal] | None:
+    """(value with its unit applied, value as written) of a constant, or None.
+
+    `timedelta(hours=48)` is 172800 seconds; `CHANGES_CLOSE_HOURS = 48` too, since its name
+    gives the unit; `DISCOUNT_PERCENT = 15` is 0.15. Other numbers are taken as written."""
+    if isinstance(node, ast.Call) and _dotted(node.func) in _TIMEDELTA:
+        if node.args or len(node.keywords) != 1 or node.keywords[0].arg is None:
+            return None
+        unit = _TIME_UNITS.get(node.keywords[0].arg.rstrip("s"))
+        value = _number(node.keywords[0].value)
+        if unit is None or value is None:
+            return None
+        return (value * unit).normalize(), value
+    value = _number(node)
+    if value is None:
+        return None
+    named = _name_words(name)
+    last = named[-1] if named else ""
+    if last in _PERCENT_WORDS:
+        return (value / 100).normalize(), value
+    unit = _TIME_UNITS.get(last.rstrip("s")) if len(named) > 1 else None
+    if unit is not None:
+        return (value * unit).normalize(), value
+    return value, value
+
+
+def _renamed_copies(modules: list[Module]) -> list[Copy]:
+    """One setting under two names in two modules of one package (see the module docstring)."""
+    defined: Counter[str] = Counter()
+    settings = []
+    for module in modules:
+        for name, cls, node in _definitions(module):
+            defined[name] += 1
+            assigned = _assigned(node)
+            if cls is not None or assigned is None or not _CONSTANT_NAME.match(name):
+                continue
+            setting = _setting(name, assigned[1])
+            if setting is None or not _distinctive(setting[1]) or _spells(name, setting[1]):
+                continue
+            meaning = words(name) - _UNIT_STEMS
+            settings.append((name, setting[0], meaning, assigned[1], module, node.lineno))
+    found: list[Copy] = []
+    for first, second in itertools.combinations(settings, 2):
+        if first[1] != second[1] or first[4] is second[4] or first[0] == second[0]:
+            continue
+        if _package(first[4].name) != _package(second[4].name):
+            continue
+        if len(first[2] & second[2]) < 2 or defined[first[0]] > 1 or defined[second[0]] > 1:
+            continue
+        # The owner is the module the other imports, else the one more modules import,
+        # else the one whose value carries its unit, else the first by file.
+        ranks = [
+            (
+                entry[4].name in other[4].imports,
+                sum(entry[4].name in m.imports for m in modules),
+                isinstance(entry[3], ast.Call),
+                entry is first,
+            )
+            for entry, other in ((first, second), (second, first))
+        ]
+        owner, copy = (first, second) if ranks[0] >= ranks[1] else (second, first)
+        if _refers(copy[4].tree, owner[0]):
+            continue
+        # Reported where the copy is applied (its first use in a function), so the finding
+        # points at the rule rather than at the number.
+        symbol, line_start, line_end = None, copy[5], copy[5]
+        for place in _places(copy[4].tree):
+            if place.qualname and _dotted(place.node) == copy[0]:
+                symbol, line_start = place.qualname, place.node.lineno
+                line_end = place.node.end_lineno or line_start
+                break
+        found.append(
+            Copy(
+                kind="renamed",
+                owner=owner[0],
+                owner_file=owner[4].file,
+                owner_module=owner[4].name,
+                owner_line=owner[5],
+                file=copy[4].file,
+                module=copy[4].name,
+                symbol=symbol,
+                line_start=line_start,
+                line_end=line_end,
+                text=f"{copy[0]} = {_short(copy[3])}",
+                rule=_short(owner[3]),
+                imports_owner=owner[4].name in copy[4].imports,
+                span=(copy[5], 0, copy[5], 0),
+            )
+        )
+    return found
+
+
+MIN_PATTERN = 8
+_RE_FUNCTIONS = frozenset(
+    f"re.{name}"
+    for name in (
+        "compile", "match", "fullmatch", "search", "findall", "finditer", "sub", "subn", "split"
+    )
+)  # fmt: skip
+_REGEX_SIGNS = (r"\d", r"\w", r"\s", "(", "[", "{", "+", "*", "?", "^", "$", "|")
+
+
+def _patterns(module: Module) -> Iterator[tuple[str, _Place]]:
+    for place in _places(module.tree):
+        node = place.node
+        if not (isinstance(node, ast.Call) and _dotted(node.func) in _RE_FUNCTIONS and node.args):
+            continue
+        argument = node.args[0]
+        if not (isinstance(argument, ast.Constant) and isinstance(argument.value, str)):
+            continue
+        text = argument.value
+        if len(text) >= MIN_PATTERN and sum(sign in text for sign in _REGEX_SIGNS) >= 2:
+            yield text, place
+
+
+def _pattern_copies(modules: list[Module]) -> list[Copy]:
+    """One regular expression written in two modules of one package."""
+    places: dict[str, list[tuple[Module, _Place]]] = defaultdict(list)
+    for module in modules:
+        seen = set()
+        for text, place in _patterns(module):
+            if text not in seen:
+                seen.add(text)
+                places[text].append((module, place))
+    found: list[Copy] = []
+    for text, group in places.items():
+        if len(group) != 2 or _package(group[0][0].name) != _package(group[1][0].name):
+            continue
+
+        ranks = [
+            _pattern_rank(entry, other[0], modules, entry is group[0])
+            for entry, other in ((group[0], group[1]), (group[1], group[0]))
+        ]
+        first, second = group if ranks[0] >= ranks[1] else (group[1], group[0])
+        (owner, owned), (copier, place) = first, second
+        symbol, line_start = place.qualname or _owner_name(place), place.node.lineno
+        line_end = place.node.end_lineno or line_start
+        if place.qualname is None:  # a module constant: reported where a function parses
+            for use in _places(copier.tree):
+                if use.qualname and _dotted(use.node) == symbol:
+                    symbol, line_start = use.qualname, use.node.lineno
+                    line_end = use.node.end_lineno or line_start
+                    break
+        found.append(
+            Copy(
+                kind="pattern",
+                owner=_owner_name(owned),
+                owner_file=owner.file,
+                owner_module=owner.name,
+                owner_line=owned.node.lineno,
+                file=copier.file,
+                module=copier.name,
+                symbol=symbol,
+                line_start=line_start,
+                line_end=line_end,
+                text=ast.unparse(place.node),
+                rule=repr(text),
+                imports_owner=owner.name in copier.imports,
+                span=_span(place.node),
+            )
+        )
+    return found
+
+
+def _pattern_rank(
+    entry: tuple[Module, _Place], other: Module, modules: list[Module], first: bool
+) -> tuple[bool, int, bool, bool]:
+    """How strongly a module owns a pattern: the other imports it, more modules import it,
+    it holds the pattern in a public name, it comes first by file."""
+    module, place = entry
+    statement = place.statement
+    public = isinstance(statement, ast.Assign) and any(
+        isinstance(t, ast.Name) and not t.id.startswith("_") for t in statement.targets
+    )
+    importers = sum(module.name in m.imports for m in modules)
+    return (module.name in other.imports, importers, public, first)
+
+
+def _owner_name(place: _Place) -> str:
+    """The name that holds a pattern: its constant, else its function."""
+    statement = place.statement
+    if isinstance(statement, ast.Assign) and isinstance(statement.targets[0], ast.Name):
+        if place.qualname is None:
+            return statement.targets[0].id
+    return place.qualname or "<module>"
+
+
 def find_copies(modules: Iterable[Module]) -> list[Copy]:
     """Constants and short rules of one module written out again in another module."""
     modules = sorted(modules, key=lambda m: m.file)
@@ -1146,6 +1358,8 @@ def find_copies(modules: Iterable[Module]) -> list[Copy]:
     copies = [
         *_literal_copies(modules, constants),
         *_constant_copies(modules, constants),
+        *_renamed_copies(modules),
+        *_pattern_copies(modules),
         *_function_copies(modules, functions, by_module),
     ]
     return sorted(_without_overlaps(copies), key=lambda c: (c.file, c.line_start, c.owner))

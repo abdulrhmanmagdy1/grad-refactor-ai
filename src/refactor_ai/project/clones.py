@@ -11,8 +11,11 @@ as far as they stay equal, and runs between the same two functions separated by 
 
 A clone is reported when it holds at least `MIN_STATEMENTS` statements and `MIN_TOKENS`
 tokens; two whole function bodies that match need only `WHOLE_MIN_STATEMENTS` and
-`WHOLE_MIN_TOKENS`, since a duplicated helper is a clone even when it is short. Test files
-are not checked: tests repeat setup on purpose.
+`WHOLE_MIN_TOKENS`, since a duplicated helper is a clone even when it is short. A helper
+written out inline is reported too: a function whose body is `INLINE_MIN_STATEMENTS` or
+more assignments and a `return`, whose assignments (at least `INLINE_MIN_TOKENS` tokens)
+appear in a row in another function that does not call it. Test files are not checked:
+tests repeat setup on purpose.
 """
 
 from __future__ import annotations
@@ -30,6 +33,8 @@ MIN_STATEMENTS = 6
 MIN_TOKENS = 50
 WHOLE_MIN_STATEMENTS = 2
 WHOLE_MIN_TOKENS = 30
+INLINE_MIN_STATEMENTS = 2
+INLINE_MIN_TOKENS = 25
 SEED_UNITS = 3
 MAX_GAP = 2
 MAX_SEED_PLACES = 25  # a seed found in more places than this is boilerplate, not a clone
@@ -59,6 +64,7 @@ class Clone:
     statements: int
     tokens: int
     whole: bool  # both places are a whole function body
+    inlined: bool = False  # `first` writes out the body of the helper at `second`
 
 
 @dataclass(frozen=True)
@@ -76,6 +82,9 @@ class _Function:
     qualname: str
     units: list[_Unit]
     is_async: bool
+    name: str = ""
+    inline_core: int = 0  # the helper's assignments before its `return`; 0 if not a helper
+    calls: frozenset[str] = frozenset()  # the names this function calls
 
 
 class _Normalizer(ast.NodeTransformer):
@@ -229,7 +238,20 @@ def _functions(file: str, tree: ast.Module, source: str) -> list[_Function]:
                 while units and not units[-1].statement:
                     units.pop()  # the end markers of the last statements
                 is_async = isinstance(child, ast.AsyncFunctionDef)
-                found.append(_Function(file, qualname, units, is_async))
+                core = 0
+                if (
+                    len(body) > INLINE_MIN_STATEMENTS
+                    and isinstance(body[-1], ast.Return)
+                    and body[-1].value is not None
+                    and all(isinstance(s, (ast.Assign, ast.AnnAssign)) for s in body[:-1])
+                ):
+                    core = len(body) - 1
+                calls = frozenset(
+                    n.func.id if isinstance(n.func, ast.Name) else n.func.attr
+                    for n in ast.walk(child)
+                    if isinstance(n, ast.Call) and isinstance(n.func, (ast.Name, ast.Attribute))
+                )
+                found.append(_Function(file, qualname, units, is_async, child.name, core, calls))
                 visit(child, f"{qualname}.<locals>.")
             elif isinstance(child, ast.ClassDef):
                 visit(child, f"{prefix}{child.name}.")
@@ -302,7 +324,31 @@ def find_clones(sources: Mapping[str, str], skip: Iterable[str] = ()) -> list[Cl
         for index, a in enumerate(numbers)
         for b in numbers[index + 1 :]
     ]
-    return _report(functions, _join_gaps(runs) + whole)
+    return _report(functions, _join_gaps(runs) + whole) + _inlined(functions)
+
+
+def _inlined(functions: list[_Function]) -> list[Clone]:
+    """Helpers whose assignments another function writes out instead of calling them."""
+    found: list[Clone] = []
+    for helper in functions:
+        if not helper.inline_core:
+            continue
+        core = [u.key for u in helper.units[: helper.inline_core]]
+        tokens = sum(u.tokens for u in helper.units[: helper.inline_core])
+        if tokens < INLINE_MIN_TOKENS:
+            continue
+        for other in functions:
+            if other is helper or helper.name in other.calls or other.inline_core:
+                continue
+            keys = [u.key for u in other.units]
+            for start in range(len(keys) - len(core) + 1):
+                if keys[start : start + len(core)] == core:
+                    copy = _place(other, start, start + len(core))
+                    original = _place(helper, 0, helper.inline_core)
+                    if copy is not None and original is not None:
+                        found.append(Clone(copy, original, len(core), tokens, False, True))
+                    break
+    return found
 
 
 def _extend(functions: list[_Function], a: int, i: int, b: int, j: int) -> _Run | None:
