@@ -15,7 +15,15 @@ import sys
 import textwrap
 from pathlib import Path
 
-from refactor_ai.project import clones, cohesion, deadcode, magic, reimplemented, rules
+from refactor_ai.project import (
+    clones,
+    cohesion,
+    deadcode,
+    magic,
+    reimplemented,
+    rules,
+    tables,
+)
 from refactor_ai.project.index import FunctionInfo, ProjectIndex
 from refactor_ai.project.models import Category, Finding, Severity
 from refactor_ai.project.workspace import Workspace
@@ -213,7 +221,15 @@ RULE_INFO = {
         "File path built from input can leave its folder",
     ),
     "unescaped-html": (Category.SECURITY, Severity.HIGH, "Unescaped input in HTML"),
+    "arguments-out-of-order": (
+        Category.BUG,
+        Severity.HIGH,
+        "Arguments passed in the wrong order",
+    ),
 }
+# Rules that test files are not checked for: tests build paths and markup from their own
+# literals, and call code with arguments chosen for the test.
+SKIPPED_IN_TESTS = frozenset({"arguments-out-of-order"})
 CONFIG_SUFFIXES = (".toml", ".cfg", ".ini")
 
 
@@ -226,23 +242,38 @@ def module_trees(workspace: Workspace, index: ProjectIndex) -> dict[str, ast.Mod
     }
 
 
+def _facts(index: ProjectIndex, trees: dict[str, ast.Module]) -> rules.ProjectFacts:
+    modules = [
+        rules.SourceModule(
+            file=file,
+            name=index.by_file[file].name,
+            is_package=index.by_file[file].is_package,
+            tree=tree,
+            is_test=index.by_file[file].is_test,
+        )
+        for file, tree in trees.items()
+    ]
+    return rules.project_facts(trees.values(), modules)
+
+
 def project_facts(workspace: Workspace, index: ProjectIndex) -> rules.ProjectFacts:
-    """What the project rules need to know about the whole project (its text fields)."""
-    return rules.project_facts(module_trees(workspace, index).values())
+    """What the project rules need to know about the whole project: the text fields of its
+    classes and the signatures of its functions, methods and classes."""
+    return _facts(index, module_trees(workspace, index))
 
 
 def rule_findings(
     workspace: Workspace, index: ProjectIndex, facts: rules.ProjectFacts | None = None
 ) -> list[Finding]:
     trees = module_trees(workspace, index)
-    facts = facts or rules.project_facts(trees.values())
+    facts = facts or _facts(index, trees)
     found = []
     for file, tree in trees.items():
         test = index.by_file[file].is_test
-        for hit in rules.check(tree, facts):
+        for hit in rules.check(tree, facts, file):
             category, severity, title = RULE_INFO[hit.rule]
-            if test and category is Category.SECURITY:
-                continue  # tests build paths and markup from their own literals
+            if test and (category is Category.SECURITY or hit.rule in SKIPPED_IN_TESTS):
+                continue
             found.append(
                 Finding(
                     id="",
@@ -449,6 +480,54 @@ def reimplemented_findings(workspace: Workspace, index: ProjectIndex) -> list[Fi
                 explanation=explanation,
                 evidence=evidence,
                 recommendation=recommendation,
+            )
+        )
+    return found
+
+
+def copied_table_findings(workspace: Workspace, index: ProjectIndex) -> list[Finding]:
+    """Lookup tables of one module written out again in another module."""
+    found = []
+    for copied in tables.find_copies(_source_modules(workspace, index)):
+        copy, owner = copied.copy, copied.owner
+        owner_name = f"{owner.module.rsplit('.', 1)[-1]}.{owner.name}"
+        if copy.constant:
+            where = f"`{copy.module.rsplit('.', 1)[-1]}.{copy.name}` in {copy.file}"
+            what = f"its own table `{copy.name}`"
+            symbol = copy.name
+        else:
+            where = f"`{copy.name}` in {copy.file}"
+            what = "a table literal"
+            symbol = copy.name
+        size = len(owner.entries)
+        part = "all" if copied.shared == size else f"{copied.shared}"
+        kind = "entries" if owner.mapping else "items"
+        unit = (
+            f" (as bare numbers: the original wraps each in `{copied.unit}...)`)"
+            if copied.unit
+            else ""
+        )
+        found.append(
+            Finding(
+                id="",
+                category=Category.ARCHITECTURE,
+                severity=Severity.MEDIUM,
+                source="static:index:copied-table",
+                file=copy.file,
+                line_start=copy.line_start,
+                line_end=copy.line_end,
+                symbol=symbol,
+                title=f"{where} copies the table `{owner_name}` from {owner.file}",
+                explanation=f"Lines {copy.line_start}-{copy.line_end} of {copy.file} write "
+                f"{what} with {part} of the {size} {kind} of `{owner.name}` "
+                f"({owner.file}, lines {owner.line_start}-{owner.line_end}){unit}, and "
+                f"{copy.file} does not use `{owner.name}`. The table now lives in two places: "
+                "a key or value changed or added in one copy does not reach the other, and "
+                "the two modules silently disagree.",
+                evidence=f"{copied.shared} equal {kind} out of {len(copy.entries)} in the "
+                f"copy and {size} in `{owner.name}`",
+                recommendation=f"Import `{owner.name}` from {owner.file} (or call the function "
+                "that uses it) instead of keeping a second copy.",
             )
         )
     return found
@@ -774,6 +853,7 @@ def scan(workspace: Workspace, index: ProjectIndex) -> tuple[list[Finding], list
         *unused_findings(workspace, index),
         *clone_findings(workspace, index),
         *reimplemented_findings(workspace, index),
+        *copied_table_findings(workspace, index),
         *repeated_literal_findings(workspace, index),
         *unrelated_jobs_findings(workspace, index),
         *task_findings(workspace, index),

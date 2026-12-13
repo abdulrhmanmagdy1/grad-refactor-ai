@@ -233,7 +233,7 @@ def _codes_in(
         tree = ast.parse(source)
     except (SyntaxError, ValueError, RecursionError):
         return codes, problem
-    for hit in rules.check(tree, facts):
+    for hit in rules.check(tree, facts, file):
         if span.def_line <= hit.line <= span.end_line:
             codes[f"rule:{hit.rule}"] += 1
     return codes, problem

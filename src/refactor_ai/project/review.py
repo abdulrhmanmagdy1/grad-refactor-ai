@@ -113,6 +113,8 @@ RULE_ADVICE_PROJECT = {
     "name and reject '..', separators and absolute paths.",
     "unescaped-html": "Escape every inserted value with html.escape (or use a template engine "
     "with autoescaping) before it goes into the HTML.",
+    "arguments-out-of-order": "Pass each value to the parameter it is named for: put the "
+    "arguments in the order of the parameters, or pass them by keyword.",
 }
 
 

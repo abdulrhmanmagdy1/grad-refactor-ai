@@ -234,7 +234,9 @@ Both arms review each project exactly as an upload with the service's default re
 settings and the project's visible tests turned on.
 
 - `static`: no model. ruff, the project rules, the index metrics, the unused-definition,
-  clone and reimplemented-rule checks and the guard-clause check; the only fixes are the
+  clone, reimplemented-rule and copied-table checks and the guard-clause check (the full
+  list of static detectors is in [the design](../architecture/project-review.md)); the
+  only fixes are the
   deterministic guard-clause rewrites.
 - `full`: the same plus the agents (architecture reviewer and checker, bug finder,
   quality and security reviewer, finding checker, fixer, fix reviewer) on the pinned

@@ -19,6 +19,10 @@
   intended folder, so `../` or an absolute name reaches other files.
 - unescaped-html: HTML built with an f-string, `%`, `.format` or `+` that inserts a text
   parameter (or a text field of a parameter) without `html.escape`.
+- arguments-out-of-order: a call to a function, method or class of the project whose
+  positional arguments are named after other parameters of the callee than the ones they
+  fill (`late_days(returned_at, due_at)` for `def late_days(due_at, returned_at)`); the
+  callee is resolved across modules (`arguments`).
 
 The two security rules follow the values inside one function only (a simple taint check):
 the sources are parameters annotated `str` or not annotated, and the text fields of
@@ -32,6 +36,8 @@ import builtins
 import re
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
+
+from refactor_ai.project import arguments
 
 MUTATING_METHODS = frozenset({"remove", "pop", "append", "insert", "extend", "clear"})
 _IDENTITY_SAFE = (type(None), bool, type(Ellipsis))
@@ -53,6 +59,22 @@ class ProjectFacts:
     (annotated `str`, or set in `__init__` from a `str` parameter, or a `str` property)."""
 
     text_fields: Mapping[str, frozenset[str]] = field(default_factory=dict)
+    # The functions, methods and classes the project defines (`arguments.signatures`), its
+    # module names, and each file's module name and whether it is a package `__init__`.
+    callables: Mapping[str, arguments.Callee] = field(default_factory=dict)
+    modules: frozenset[str] = frozenset()
+    files: Mapping[str, tuple[str, bool]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class SourceModule:
+    """A parsed module of the project, as `project_facts` reads it."""
+
+    file: str
+    name: str
+    is_package: bool
+    tree: ast.Module
+    is_test: bool = False
 
 
 def _functions(tree: ast.AST):
@@ -593,14 +615,26 @@ def _class_of(annotation: ast.expr | None) -> str | None:
     return name if name.isidentifier() and name[:1].isupper() else None
 
 
-def project_facts(trees: Iterable[ast.AST]) -> ProjectFacts:
-    """The text fields of every class in the trees (classes of one name are merged)."""
+def project_facts(trees: Iterable[ast.AST], modules: Iterable[SourceModule] = ()) -> ProjectFacts:
+    """The text fields of every class in the trees (classes of one name are merged) and,
+    from `modules`, the callables that the test files do not define."""
     fields: dict[str, set[str]] = {}
     for tree in trees:
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef):
                 fields.setdefault(node.name, set()).update(_text_fields(node))
-    return ProjectFacts({name: frozenset(names) for name, names in fields.items()})
+    callables: dict[str, arguments.Callee] = {}
+    files: dict[str, tuple[str, bool]] = {}
+    for module in modules:
+        files[module.file] = (module.name, module.is_package)
+        if not module.is_test:
+            callables.update(arguments.signatures(module.tree, module.name))
+    return ProjectFacts(
+        {name: frozenset(names) for name, names in fields.items()},
+        callables=callables,
+        modules=frozenset(name for name, _ in files.values()),
+        files=files,
+    )
 
 
 def _text_fields(cls: ast.ClassDef) -> set[str]:
@@ -1217,10 +1251,61 @@ RULES = (
 PROJECT_RULES = (path_traversal, unescaped_html)
 
 
-def check(tree: ast.AST, facts: ProjectFacts | None = None) -> list[RuleHit]:
+def arguments_out_of_order(
+    tree: ast.AST, facts: ProjectFacts | None = None, file: str | None = None
+) -> list[RuleHit]:
+    """Calls whose positional arguments are named after other parameters of the project
+    function, method or class they call than the ones they fill."""
+    if not isinstance(tree, ast.Module):
+        return []
+    facts = facts or ProjectFacts()
+    module, is_package = facts.files.get(file or "", (None, False))
+    hits = []
+    for call in arguments.find_misplaced(tree, facts.callables, facts.modules, module, is_package):
+        callee = call.callee
+        written = _listed([f"`{a}`" for a in call.arguments])
+        named = _listed([f"`{n}`" for n in call.names])
+        signature = ", ".join(callee.parameters)
+        landed = "; ".join(
+            f"`{argument}` fills `{parameter}`"
+            for argument, parameter in zip(call.arguments, call.landed, strict=True)
+        )
+        if call.by_direction:
+            why = (
+                f"the parameters differ only by their direction ({_listed(call.landed)}) and "
+                "the names say each value belongs on the other side"
+            )
+        else:
+            why = "each is named after another of its parameters: " + "; ".join(
+                f"`{argument}` after `{parameter}`"
+                for argument, parameter in zip(call.arguments, call.intended, strict=True)
+            )
+        hits.append(
+            RuleHit(
+                "arguments-out-of-order",
+                call.line,
+                call.end_line,
+                f"`{callee.name}` takes `{signature}`, but this call passes {written} by "
+                f"position so that {landed}, while {why}. The values end up in each other's "
+                "parameters.",
+                title=f"`{callee.name}` is called with {named} in the wrong order (its "
+                f"parameters are `{signature}`)",
+            )
+        )
+    return hits
+
+
+def _listed(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def check(
+    tree: ast.AST, facts: ProjectFacts | None = None, file: str | None = None
+) -> list[RuleHit]:
     """Every rule's hits in one module; `facts` describes the rest of the project (without
-    it, only the classes of this module are known)."""
+    it, only the classes of this module are known) and `file` names the module in it."""
     facts = facts or project_facts([tree])
     hits = [hit for rule in RULES for hit in rule(tree)]
     hits += [hit for rule in PROJECT_RULES for hit in rule(tree, facts)]
+    hits += arguments_out_of_order(tree, facts, file)
     return sorted(hits, key=lambda hit: (hit.line, hit.rule))
