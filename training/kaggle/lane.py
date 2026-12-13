@@ -362,6 +362,7 @@ def push_kernel(
     gpu=True,
     datasets=(),
 ) -> str:
+    slug = slug.replace(".", "-")  # Kaggle turns other characters into dashes in its slugs
     folder = KERNELS / slug
     folder.mkdir(parents=True, exist_ok=True)
     template = (HERE / template_name).read_text(encoding="utf-8")
