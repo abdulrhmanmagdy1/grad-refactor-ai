@@ -247,7 +247,9 @@ def install() -> None:
         text=True,
     )
     log(f"llama probe: {probe.stdout.strip()} {probe.stderr[-500:]}")
-    STATUS["llama"] = json.loads(probe.stdout) if probe.returncode == 0 else None
+    # newer llama-cpp-python prints which libraries it loaded before the JSON line
+    lines = [line for line in probe.stdout.splitlines() if line.startswith("{")]
+    STATUS["llama"] = json.loads(lines[-1]) if probe.returncode == 0 and lines else None
     if not (STATUS["llama"] or {}).get("gpu_offload"):
         raise RuntimeError("llama-cpp-python has no GPU offload")
 
