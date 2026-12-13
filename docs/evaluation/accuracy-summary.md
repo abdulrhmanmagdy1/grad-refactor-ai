@@ -124,8 +124,7 @@ The full system found every problem the static checks found and 15 (test3) and 1
 
 The development runs on test2 (seen during development, so optimistic) gave 46/55 (84%) for v4 with the 14B, 31/55 with the 3B and 30/55 with a 3B fine-tuned on the new review data (`experiments/evaluation/project-bench/v4/test2-development/`). The fine-tuned 3B found bugs in functions it had never seen better than the base model (HumanEvalFix: 55% against 41%) and reported half as many findings on test2, but its descriptions were often wrong, so it did not raise the confirmed count; the 14B is the model of the final version.
 
-### Previous version v3 (test set 3)
-
+### Version v3 (test set 3)
 
 Prompt version `project-v5`, Qwen2.5-Coder-14B, run under a full freeze. All 784 model calls succeeded.
 
@@ -149,11 +148,13 @@ Each row is a separate frozen run. Static checks alone are shown for the same se
 | Test 1 | `project-v3`, 14B | 18/55 (32.7%) | 27/55 (49.1%) |
 | Test 1 | `project-v3`, 32B | 18/55 (32.7%) | 27/55 (49.1%) |
 | Test 2 | `project-v4`, 14B | 19/55 (34.5%) | 28/55 (50.9%) |
-| Test 3 | `project-v5`, 14B (**final**) | 18/53 (34.0%) | **31/53 (58.5%)** |
+| Test 3 | `project-v5` prompts (v3), 14B | 18/53 (34.0%) | 31/53 (58.5%) |
+| Test 3 and 4 | v4, 14B | 46/106 (43.4%) | 75/106 (70.8%) |
+| Test 5 | v5, Qwen3.6-35B-A3B (**final**) | 26/53 (49.1%) | **42/53 (79.2%)** |
 
 The 14B and 32B rows on test 1 were run after the 3B result was known. They changed only the model.
 
-### Fixes (final version)
+### Fixes (v3, test set 3)
 
 | Measure | Result |
 |---|---|
@@ -165,9 +166,9 @@ The 14B and 32B rows on test 1 were run after the 3B result was known. They chan
 
 **Read these two rows together.** The 50% is what the fixes can do when each is tried against the hidden tests. Most of them are not marked "ready", so a user would have to read them and accept them by hand. What the tool solves on its own confidence is 9.4%.
 
-Across all five full-system runs, 11 fixes were marked "ready", none broke a test, and 110 harmful proposals were stopped before reaching "ready".
+Across the five full-system runs up to v3, 11 fixes were marked "ready", none broke a test, and 110 harmful proposals were stopped before reaching "ready".
 
-### False alarms (final version)
+### False alarms (v3, test set 3; v5 figures are in its section above)
 
 | Measure | Static only | Full system |
 |---|---|---|
@@ -193,12 +194,13 @@ This is a ceiling for orientation, not a fair contest. The projects and the judg
 
 ## 4. Limits to state when using these numbers
 
-1. **The best project numbers need the 14B model, which does not fit the demo laptop** (4 GB GPU). They were run on Kaggle (2 x T4). The laptop can run 3B, which found 34.5% on test set 1. The final version `project-v5` was not measured with 3B.
-2. **The test projects are small and synthetic** (8 projects per set, 449 to 686 lines of package code each), and they were written by language models. These numbers do not predict performance on large real codebases.
+1. **The best project numbers need Qwen3.6-35B-A3B (about 20 GB), which does not fit the demo laptop** (4 GB GPU, 8 GB memory). They were run on Kaggle (2 x T4); a live demonstration needs a rented GPU with 24 GB or more. The laptop can run 3B, which found 34.5% on test set 1. The final version v5 was not measured with 3B.
+2. **The test projects are small and synthetic** (8 projects per set, about 450 to 820 lines each), and they were written by language models. These numbers do not predict performance on large real codebases.
 3. **The judge is a language model**, and the labels are in the repository so they can be checked.
-4. **The sets are small**, so the intervals are wide: 58.5% has a 95% interval of 45% to 71%.
-5. **Before test sets 2 and 3 were frozen**, an automatic security review showed the developer some of their seeded problems (11 and about 17). No review code or prompt was changed because of that; details are in `docs/evaluation/project-benchmark.md`.
-6. A review takes about 17 minutes per project on Kaggle with the final version (median 1,047 s), against about 2 seconds for static checks alone.
+4. **The sets are small**, so the intervals are wide: 79.2% has a 95% interval of 67% to 88%.
+5. **Before test sets 2, 3 and 5 were frozen**, an automatic security review showed the developer some of their seeded problems (11, about 17 and 9). No review code or prompt was changed because of that; details are in `docs/evaluation/project-benchmark.md` and `experiments/evaluation/project-bench/v5/SEEN-BEFORE-FREEZE.md`.
+6. **Changes made after the test5 run are not part of 79.2%.** Four detectors for a rule written in two places were added after reading the test5 results; on test5 they would cover 4 more problems, but test5 is no longer unseen, so any new figure needs a new frozen split (test6).
+7. A review takes about 9 minutes per project on Kaggle with the final version (median about 520 s), against a few seconds for static checks alone.
 
 ## 5. Where the numbers come from
 
