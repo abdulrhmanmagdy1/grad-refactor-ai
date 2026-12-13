@@ -130,7 +130,7 @@ class ReviewSettings:
     max_findings_checked: int = 60
     fix_steps: int = 4
     run_tests: bool = False
-    finder_tokens: int = 512
+    finder_tokens: int = 768  # newer models write longer answers; JSON cut off is lost
     architecture_tokens: int = 700
     checker_tokens: int = 160
     fixer_tokens: int = 1200

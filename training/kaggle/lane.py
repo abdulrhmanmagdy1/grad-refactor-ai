@@ -520,7 +520,10 @@ def main() -> int:
         help="review-train only: make the GGUF from this fetched kernel's adapter, no training",
     )
     p.add_argument(
-        "--model", choices=("3b", "14b", "32b", "qwen3-30b"), default="14b", help="bench only"
+        "--model",
+        choices=("3b", "14b", "32b", "qwen3-30b", "qwen3.6-35b"),
+        default="14b",
+        help="bench only",
     )
     p.add_argument("--trained-kernel", help="bench only: the slug of a fetched review-train kernel")
     p.add_argument(

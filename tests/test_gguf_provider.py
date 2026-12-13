@@ -472,3 +472,17 @@ def test_serve_end_of_input_and_garbage(tmp_path):
     out = io.BytesIO()
     assert gguf_worker.serve(io.BytesIO(b"[1]\n"), out) == model_worker.LOAD_ERROR_EXIT_CODE
     assert json.loads(out.getvalue())["type"] == "load_error"
+
+
+def test_template_defaults_are_validated_and_set_at_the_start_of_the_template():
+    options = gguf_worker.parse_options(
+        {"gguf_file": "m.gguf", "template_defaults": {"enable_thinking": False}}
+    )
+    assert options.template_defaults == (("enable_thinking", False),)
+    source = gguf_worker.chat_template_source(
+        "{% generation %}{{ messages }}{% endgeneration %}", options.template_defaults
+    )
+    assert source == "{%- set enable_thinking = false -%}{{ messages }}"
+    for bad in ({"not an identifier": True}, {"x": [1]}, ["enable_thinking"]):
+        with pytest.raises(ValueError):
+            gguf_worker.parse_options({"gguf_file": "m.gguf", "template_defaults": bad})

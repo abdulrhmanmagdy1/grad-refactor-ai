@@ -7,7 +7,9 @@ imported from this file's own folder; only the standard library is imported at m
 
 The load line carries four more fields: gguf_file (a file name inside model_dir),
 gguf_sha256 (optional: the checksum published at the pinned revision), context_tokens (the
-llama.cpp context: prompt plus generated tokens) and gpu_layers (-1 for every layer). The
+llama.cpp context: prompt plus generated tokens), gpu_layers (-1 for every layer) and
+template_defaults (template variables fixed for every prompt, for example
+{"enable_thinking": false} to switch off a model's thinking mode). The
 ready message adds gguf_sha256, the checksum of the loaded file; revision_verified is true
 only when that checksum matched the configured one. A GGUF model has no adapter, so
 use_adapter=true is answered with unavailable by the shared loop. Decoding is exactly what
@@ -37,12 +39,39 @@ STOP_STRINGS = ("<|im_end|>", "<|endoftext|>")
 MAX_ERROR_CHARS = 500
 
 
+# Markers of the assistant text for training masks (a transformers extension of Jinja);
+# they do not change the rendered prompt.
+GENERATION_TAGS = (
+    "{% generation %}",
+    "{%- generation %}",
+    "{% generation -%}",
+    "{%- generation -%}",
+    "{% endgeneration %}",
+    "{%- endgeneration %}",
+    "{% endgeneration -%}",
+    "{%- endgeneration -%}",
+)
+
+
 @dataclass(frozen=True)
 class GgufOptions:
     gguf_file: str
     gguf_sha256: str | None = None
     context_tokens: int = DEFAULT_CONTEXT_TOKENS
     gpu_layers: int = -1
+    template_defaults: tuple[tuple[str, bool | int | str], ...] = ()
+
+
+def chat_template_source(template: str, defaults: tuple[tuple[str, object], ...]) -> str:
+    """The model's chat template, ready for llama-cpp-python's Jinja formatter.
+
+    The generation tags are removed, and each fixed default becomes a `set` statement at
+    the start, so the template sees it like a variable passed to it.
+    """
+    for tag in GENERATION_TAGS:
+        template = template.replace(tag, "")
+    head = "".join(f"{{%- set {name} = {json.dumps(value)} -%}}" for name, value in defaults)
+    return head + template
 
 
 def _short(exc: BaseException) -> str:
@@ -67,7 +96,41 @@ def parse_options(message: dict) -> GgufOptions:
             raise ValueError(f"field {name!r} has the wrong type")
     if context < 256 or layers < -1:
         raise ValueError("context_tokens must be at least 256 and gpu_layers at least -1")
-    return GgufOptions(gguf_file, sha, context, layers)
+    defaults = message.get("template_defaults") or {}
+    if not isinstance(defaults, dict):
+        raise ValueError("template_defaults must be an object")
+    for name, value in defaults.items():
+        if not (isinstance(name, str) and name.isidentifier()):
+            raise ValueError("template_defaults names must be identifiers")
+        if not isinstance(value, bool | int | str) or (isinstance(value, str) and len(value) > 200):
+            raise ValueError("template_defaults values must be booleans, integers or short strings")
+    return GgufOptions(gguf_file, sha, context, layers, tuple(sorted(defaults.items())))
+
+
+def register_backends(llama_cpp) -> None:
+    """Register llama.cpp's backend plugins when the build loads them dynamically.
+
+    Newer llama.cpp builds ship the CUDA backend as a separate library that is only used
+    once ggml's loader registers it; older builds link it in and need nothing.
+    """
+    if llama_cpp.llama_supports_gpu_offload():
+        return
+    import ctypes
+
+    package_file = getattr(llama_cpp, "__file__", None)
+    if not package_file:
+        return
+    library_dir = Path(package_file).parent / "lib"
+    for name in ("libggml.so", "ggml.dll", "libggml.dylib"):
+        if (library_dir / name).is_file():
+            try:
+                ggml = ctypes.CDLL(str(library_dir / name))
+            except OSError:
+                return  # the GPU check after this reports the problem
+            if hasattr(ggml, "ggml_backend_load_all_from_path"):
+                ggml.ggml_backend_load_all_from_path.argtypes = [ctypes.c_char_p]
+                ggml.ggml_backend_load_all_from_path(str(library_dir).encode())
+            return
 
 
 def add_cuda_library_paths() -> None:
@@ -123,6 +186,8 @@ class LlamaCppBackend:
                 f"llama-cpp-python is not installed: {_short(exc)}"
             ) from exc
         on_cuda = settings.device == "cuda"
+        if on_cuda:
+            register_backends(llama_cpp)
         if on_cuda and not llama_cpp.llama_supports_gpu_offload():
             raise model_worker.LoadError(
                 "device is cuda but this llama-cpp-python build has no GPU support"
@@ -138,7 +203,7 @@ class LlamaCppBackend:
         if not template:
             raise model_worker.LoadError("the GGUF file has no chat template")
         self.formatter = Jinja2ChatFormatter(
-            template=template,
+            template=chat_template_source(template, options.template_defaults),
             eos_token=self._token_text(self.llm.token_eos()),
             bos_token=self._token_text(self.llm.token_bos()),
             add_generation_prompt=True,

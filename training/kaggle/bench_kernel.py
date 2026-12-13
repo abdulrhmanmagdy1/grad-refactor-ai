@@ -31,6 +31,23 @@ from pathlib import Path
 JOB = {}  # replaced by lane.py
 
 MODELS = {
+    # Qwen3.6 (April 2026), a mixture of experts with 3B of its 35B parameters active, run
+    # without its thinking mode. Its architecture needs a llama.cpp newer than any official
+    # CUDA wheel, so a maintained fork's CUDA 12.4 wheel is used, pinned by URL and SHA-256.
+    "qwen3.6-35b": {
+        "repo": "ggml-org/Qwen3.6-35B-A3B-GGUF",
+        "revision": "52f9f9b8052fb9c8b69bba4a95eda0f319ac3d2a",
+        "file": "Qwen3.6-35B-A3B-Q4_K_M.gguf",
+        "sha256": "f4ffe03c9139e6a905a5d346f77d9fabdd179367c3280dfd005d1e75ca5ed8c8",
+        "wheel": {
+            "url": "https://github.com/JamePeng/llama-cpp-python/releases/download/"
+            "v0.4.10-cu124-linux-20261205/"
+            "llama_cpp_python-0.4.10%2Bcu124-cp311-cp311-linux_x86_64.whl",
+            "name": "llama_cpp_python-0.4.10+cu124-cp311-cp311-linux_x86_64.whl",
+            "sha256": "3d944ee3ff5dba24a692444f280e6bd7da1cead49681cea9c64204c5d6ad8281",
+        },
+        "template_defaults": {"enable_thinking": False},
+    },
     # Qwen3-Coder (2025), a mixture of experts with 3B of its 30B parameters active per
     # token: it needs a newer llama.cpp than the Qwen2.5 models, hence its own wheel.
     "qwen3-30b": {
@@ -172,6 +189,17 @@ def install() -> None:
     env = dict(os.environ, UV_PYTHON_INSTALL_DIR=str(TMP / "python"))
     if run([*uv, "sync", "--frozen", "--no-dev"], "uv-sync", cwd=REPO, env=env) != 0:
         raise RuntimeError("uv sync failed")
+    spec = MODELS.get(JOB.get("model"), {})
+    package = f"llama-cpp-python=={spec.get('llama', '0.3.4')}"
+    if spec.get("wheel"):
+        import urllib.request
+
+        wheel = TMP / spec["wheel"]["name"]
+        urllib.request.urlretrieve(spec["wheel"]["url"], wheel)
+        digest = sha256_file(wheel)
+        if digest != spec["wheel"]["sha256"]:
+            raise ValueError(f"wheel sha256 {digest} != {spec['wheel']['sha256']}")
+        package = str(wheel)
     llama = [
         *uv,
         "pip",
@@ -183,7 +211,7 @@ def install() -> None:
         "unsafe-best-match",
         "--extra-index-url",
         LLAMA_INDEX,
-        f"llama-cpp-python=={MODELS.get(JOB.get('model'), {}).get('llama', '0.3.4')}",
+        package,
         "diskcache==5.6.3",
         "numpy<2.3",
         "typing-extensions",
@@ -209,7 +237,10 @@ def install() -> None:
             str(venv_python()),
             "-I",
             "-c",
-            "import json, llama_cpp; print(json.dumps({'llama_cpp': llama_cpp.__version__, "
+            "import json, llama_cpp\n"
+            "from refactor_ai.providers.gguf_worker import register_backends\n"
+            "register_backends(llama_cpp)\n"
+            "print(json.dumps({'llama_cpp': llama_cpp.__version__, "
             "'gpu_offload': bool(llama_cpp.llama_supports_gpu_offload())}))",
         ],
         capture_output=True,
@@ -276,6 +307,11 @@ def model_config(path: Path) -> Path:
         "device": "cuda",
         "dtype": "float16",
         "load_timeout_s": 1800,
+        **(
+            {"template_defaults": spec["template_defaults"]}
+            if spec.get("template_defaults")
+            else {}
+        ),
     }
     target = TMP / "model.json"
     target.write_text(json.dumps(config, indent=2), encoding="utf-8")

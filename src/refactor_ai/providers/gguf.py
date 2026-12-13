@@ -43,6 +43,8 @@ class GgufModelSettings(LocalModelSettings):
     gguf_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     context_tokens: int = Field(default=8192, ge=256, le=131072)
     gpu_layers: int = Field(default=-1, ge=-1)
+    # Template variables fixed for every prompt, e.g. {"enable_thinking": false}.
+    template_defaults: dict[str, bool | int | str] = Field(default_factory=dict)
     dtype: Literal["bfloat16", "float16", "float32"] = "float16"
 
     @model_validator(mode="after")
@@ -100,6 +102,7 @@ class GgufProvider(ReleasableLocalProvider):
             "gguf_sha256": settings.gguf_sha256,
             "context_tokens": settings.context_tokens,
             "gpu_layers": settings.gpu_layers,
+            "template_defaults": settings.template_defaults,
         }
         send = worker.send
 

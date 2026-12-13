@@ -102,8 +102,8 @@ def bug_messages(
         "near it. In the problem, say what should happen (by the docstring, the name or the "
         "project description) and what the code on that line does instead.\n"
         'Return JSON: {"findings": [{"line": <line number>, "code": "<the exact code on that '
-        'line>", "problem": "<one sentence: what should happen and what this line does '
-        'instead>", "severity": "high|medium|low"}]}\n'
+        'line>", "problem": "<one sentence of at most 40 words: what should happen and '
+        'what this line does instead>", "severity": "high|medium|low"}]}\n'
         'Report at most 3 bugs. If there is no real bug, return {"findings": []}. Do not report '
         "style, naming or missing documentation.\n\n"
         f"```python\n{numbered(code, first_line)}\n```"
@@ -130,7 +130,7 @@ def quality_messages(
         "that hides failures, magic numbers that should be named, misleading names.\n"
         f"{ELSEWHERE}\n{_known(known)}\n\n"
         'Return JSON: {"findings": [{"line": <line number>, "code": "<the exact code on that '
-        'line>", "category": "security|quality", "problem": "<one sentence>", '
+        'line>", "category": "security|quality", "problem": "<one sentence, at most 40 words>", '
         '"recommendation": "<one sentence>", "severity": "high|medium|low"}]}\n'
         'Report at most 4 problems. If there is none, return {"findings": []}.\n\n'
         f"```python\n{numbered(code, first_line)}\n```"
