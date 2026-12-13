@@ -131,11 +131,35 @@ def build_llama() -> dict:
             )
     import llama_cpp
 
-    return {
+    # Newer llama.cpp loads its CUDA backend as a separate library; when GPU offload is
+    # off, record which libraries the wheel has and why the CUDA one does not load.
+    lib = Path(llama_cpp.__file__).parent / "lib"
+    info = {
         "version": llama_cpp.__version__,
-        "gpu": bool(llama_cpp.llama_supports_gpu_offload()),
         "wheel_sha256": digest,
+        "libs": sorted(p.name for p in lib.glob("*.so*")),
     }
+    for backend in sorted(lib.glob("libggml-cuda*.so*")):
+        try:
+            ctypes.CDLL(str(backend), mode=ctypes.RTLD_GLOBAL)
+            info[f"load:{backend.name}"] = "ok"
+        except OSError as error:
+            info[f"load:{backend.name}"] = str(error)[:500]
+    for name in ("ggml_backend_load_all", "llama_backend_init"):
+        function = getattr(llama_cpp, name, None)
+        if function is not None:
+            try:
+                function()
+                info[f"called:{name}"] = "ok"
+            except Exception as error:  # recorded; the GPU check below decides
+                info[f"called:{name}"] = str(error)[:300]
+    info["gpu"] = bool(llama_cpp.llama_supports_gpu_offload())
+    smi = subprocess.run(["nvidia-smi", "-L"], capture_output=True, text=True)
+    info["nvidia_smi"] = smi.stdout.strip()[:300]
+    if not info["gpu"]:
+        (WORK / "llama-diagnostics.json").write_text(json.dumps(info, indent=2))
+        raise RuntimeError("llama-cpp-python has no GPU offload; see llama-diagnostics.json")
+    return info
 
 
 def download(spec: dict) -> Path:
@@ -176,7 +200,19 @@ def evaluate(spec: dict, path: Path) -> dict:
         raise jinja2.exceptions.TemplateError(message)
 
     environment.globals["raise_exception"] = raise_exception
-    template = environment.from_string(llm.metadata["tokenizer.chat_template"])
+    # {% generation %} marks the assistant text for training masks (a transformers
+    # extension); it does not change the rendered text, so it is removed.
+    source = llm.metadata["tokenizer.chat_template"]
+    for tag in (
+        "{% generation %}",
+        "{%- generation %}",
+        "{% generation -%}",
+        "{% endgeneration %}",
+        "{%- endgeneration %}",
+        "{% endgeneration -%}",
+    ):
+        source = source.replace(tag, "")
+    template = environment.from_string(source)
     records = [
         json.loads(line)
         for line in (REPO / "datasets/review_train/v1/external/humanevalfix.jsonl")
