@@ -145,6 +145,15 @@ def build_llama() -> dict:
             info[f"load:{backend.name}"] = "ok"
         except OSError as error:
             info[f"load:{backend.name}"] = str(error)[:500]
+    # The CUDA backend is a plugin: it is only used once registered with ggml's loader.
+    ggml = ctypes.CDLL(str(lib / "libggml.so"), mode=ctypes.RTLD_GLOBAL)
+    if hasattr(ggml, "ggml_backend_load_all_from_path"):
+        ggml.ggml_backend_load_all_from_path.argtypes = [ctypes.c_char_p]
+        ggml.ggml_backend_load_all_from_path(str(lib).encode())
+        info["called:ggml_backend_load_all_from_path"] = "ok"
+    elif hasattr(ggml, "ggml_backend_load_all"):
+        ggml.ggml_backend_load_all()
+        info["called:ggml_backend_load_all"] = "ok"
     for name in ("ggml_backend_load_all", "llama_backend_init"):
         function = getattr(llama_cpp, name, None)
         if function is not None:
