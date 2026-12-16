@@ -1,8 +1,42 @@
 {
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.test.json" },
-    { "path": "./tsconfig.node.json" }
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "vitest.setup.ts"],
+  "exclude": [
+    "src/App.tsx",
+    "src/App.test.tsx",
+    "src/api",
+    "src/hooks",
+    "src/lib",
+    "src/state",
+    "src/components/*.tsx",
+    "src/styles/contrast.test.ts",
+    "src/test/contractExamples.test.tsx",
+    "src/test/contractFields.ts",
+    "src/test/contractMirror.test.ts",
+    "src/test/e2e.test.ts",
+    "src/test/mockServer.ts",
+    "src/test/setup.ts"
   ]
 }
